@@ -1,0 +1,27 @@
+# Files that decide what passes, and the risky paths. Every PR touching these
+# needs @mukthar's eye. (Not yet a required review: GitHub won't let the only
+# maintainer approve their own PRs. Turn it on when a second reviewer joins.)
+
+# What decides a pass
+/scripts/check.sh             @mukthar
+/tests/acceptance/            @mukthar
+/tests/repo/                  @mukthar
+/tests/fake.env               @mukthar
+/.github/                     @mukthar
+/.claude/                     @mukthar
+/CLAUDE.md                    @mukthar
+/REVIEW.md                    @mukthar
+/.gitignore                   @mukthar
+
+# Security
+/apps/api/app/core/security.py          @mukthar
+/apps/api/app/api/v1/admin_auth.py      @mukthar
+/apps/ingestion/spandanam_ingestion/fetcher.py  @mukthar
+
+# Data
+/apps/api/migrations/                   @mukthar
+/apps/ingestion/config/sources.yaml     @mukthar
+
+# Secrets and infrastructure
+/.env.example                 @mukthar
+/infrastructure/              @mukthar
