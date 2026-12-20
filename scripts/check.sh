@@ -57,13 +57,7 @@ for app in apps/api apps/ingestion; do
   fi
 done
 
-# --- 4. Python tests -----------------------------------------------------------
-step "Running Python tests"
-suites=(tests)
-for t in apps/api/tests apps/ingestion/tests; do [ -d "$t" ] && suites+=("$t"); done
-.venv/bin/python -m pytest -q -p no:cacheprovider "${suites[@]}"
-
-# --- 5. Web app ----------------------------------------------------------------
+# --- 4. Web app (built before the Python tests, which serve the built app) ---
 if [ -f apps/web/package.json ]; then
   step "Checking web app"
   ( cd apps/web
@@ -73,5 +67,11 @@ if [ -f apps/web/package.json ]; then
     npm test --if-present
     npm run build )
 fi
+
+# --- 5. Python tests -----------------------------------------------------------
+step "Running Python tests"
+suites=(tests)
+for t in apps/api/tests apps/ingestion/tests; do [ -d "$t" ] && suites+=("$t"); done
+.venv/bin/python -m pytest -q -p no:cacheprovider "${suites[@]}"
 
 step "All checks passed"
