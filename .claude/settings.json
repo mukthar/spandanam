@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Read(.envrc)",
+      "Read(.pypirc)",
+      "Read(secrets.toml)",
+      "Read(*.pem)",
+      "Read(*.key)",
+      "Edit(/.claude/**)",
+      "Edit(/scripts/check.sh)",
+      "Edit(/tests/acceptance/**)",
+      "Edit(/tests/repo/**)",
+      "Edit(/tests/fake.env)",
+      "Edit(/.github/**)",
+      "Bash(git reset --hard *)",
+      "Bash(git checkout -- *)",
+      "Bash(git checkout -f *)",
+      "Bash(git checkout . *)",
+      "Bash(git restore *)",
+      "Bash(git switch --discard-changes *)",
+      "Bash(git switch -f *)",
+      "Bash(git clean *)",
+      "Bash(git stash drop *)",
+      "Bash(git stash clear *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push --force-with-lease *)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f *)",
+      "Bash(git push * +*)",
+      "Bash(git push * main)",
+      "Bash(git push * *:main)",
+      "Bash(gh pr merge *)",
+      "Bash(gh api * /merge*)",
+      "Bash(gh repo delete *)",
+      "Bash(gh api -X DELETE *)",
+      "Bash(npm publish *)",
+      "Bash(uv publish *)",
+      "Bash(twine upload *)",
+      "Bash(docker push *)",
+      "Bash(gh release create *)",
+      "Bash(gh workflow run *)",
+      "Bash(vercel *)",
+      "Bash(netlify deploy *)",
+      "Bash(fly deploy *)",
+      "Bash(flyctl deploy *)",
+      "Bash(railway up *)",
+      "Bash(terraform apply *)",
+      "Bash(terraform destroy *)",
+      "Bash(dropdb *)",
+      "Bash(alembic downgrade *)",
+      "Bash(docker volume rm *)",
+      "Bash(docker volume prune *)",
+      "Bash(docker compose down * -v*)",
+      "Bash(docker compose down -v*)",
+      "Bash(*DROP DATABASE*)",
+      "Bash(*DROP TABLE*)",
+      "Bash(*DROP SCHEMA*)",
+      "Bash(*TRUNCATE *)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/on-stop.sh"
+            ],
+            "timeout": 900
+          }
+        ]
+      }
+    ]
+  }
+}
