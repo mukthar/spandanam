@@ -1,0 +1,56 @@
+"""FastAPI entry point: `uvicorn app.main:app` from apps/api."""
+import logging
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.api.v1 import router as v1_router
+from app.core.config import get_settings
+from app.core.database import check_database
+
+API_PREFIX = "/api/v1"
+logger = logging.getLogger("spandanam.api")
+
+
+def error_response(status: int, code: str, message: str) -> JSONResponse:
+    return JSONResponse({"error": {"code": code, "message": message}}, status_code=status)
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()  # fails fast, naming any missing setting
+    app = FastAPI(title="SPANDANAM API", version="0.1.0")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.allowed_origin_list,
+        allow_credentials=True,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+    )
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
+        return error_response(exc.status_code, "http_error", str(exc.detail))
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
+        return error_response(422, "invalid_request", "The request parameters are invalid.")
+
+    @app.exception_handler(Exception)
+    async def unexpected_error(_: Request, exc: Exception) -> JSONResponse:
+        logger.exception("Unhandled error")
+        return error_response(500, "internal_error", "Something went wrong.")
+
+    @app.get("/health")
+    def health() -> JSONResponse:
+        if check_database():
+            return JSONResponse({"status": "ok", "database": "ok"})
+        return JSONResponse({"status": "unavailable", "database": "unreachable"}, status_code=503)
+
+    app.include_router(v1_router, prefix=API_PREFIX)
+    return app
+
+
+app = create_app()

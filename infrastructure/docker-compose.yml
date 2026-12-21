@@ -1,0 +1,26 @@
+# Local development only: PostgreSQL for SPANDANAM.
+#   docker compose -f infrastructure/docker-compose.yml up -d
+# The credentials below are for a database on your own machine and match
+# DATABASE_URL in .env.example. Never reuse them anywhere else.
+name: spandanam
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: spandanam
+      POSTGRES_PASSWORD: spandanam
+      POSTGRES_DB: spandanam
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U spandanam -d spandanam"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:

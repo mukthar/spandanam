@@ -1,0 +1,78 @@
+"""Typed settings, read from the environment (and a local .env outside tests).
+
+Secrets are SecretStr so they never show up in a repr, a log line or an error.
+A missing or invalid setting stops the process with a message that names the
+setting but never echoes any value.
+"""
+import os
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field, SecretStr, ValidationError, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+
+
+def _env_file() -> Path | None:
+    # Tests (APP_ENV=test) see only the environment check.sh builds from tests/fake.env.
+    if os.environ.get("APP_ENV") == "test":
+        return None
+    return REPO_ROOT / ".env"
+
+
+class SettingsError(RuntimeError):
+    """Configuration is missing or invalid. The message never contains values."""
+
+
+class DatabaseSettings(BaseSettings):
+    """The part of the settings that the API, ingestion and Alembic all share."""
+
+    model_config = SettingsConfigDict(env_file=_env_file(), extra="ignore")
+
+    database_url: SecretStr = Field(alias="DATABASE_URL")
+
+
+class Settings(DatabaseSettings):
+    app_env: str = Field(default="development", alias="APP_ENV")
+    session_secret: SecretStr = Field(alias="SESSION_SECRET", min_length=32)
+    # Used by the admin bootstrap in M4; optional until then.
+    admin_bootstrap_email: str | None = Field(default=None, alias="ADMIN_BOOTSTRAP_EMAIL")
+    admin_bootstrap_password: SecretStr | None = Field(default=None, alias="ADMIN_BOOTSTRAP_PASSWORD")
+    allowed_origins: str = Field(default="http://localhost:3000", alias="ALLOWED_ORIGINS")
+
+    @field_validator("session_secret")
+    @classmethod
+    def not_a_placeholder(cls, value: SecretStr) -> SecretStr:
+        if "change-me" in value.get_secret_value():
+            raise ValueError("still the .env.example placeholder; generate a random value")
+        return value
+
+    @property
+    def allowed_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
+
+
+def _load[T: BaseSettings](cls: type[T]) -> T:
+    try:
+        return cls()
+    except ValidationError as exc:
+        problems = []
+        for err in exc.errors():
+            name = str(err["loc"][0]) if err["loc"] else "?"
+            problems.append(f"{name} ({'missing' if err['type'] == 'missing' else err['msg']})")
+        # "from None" drops the pydantic error, whose text includes the input values.
+        raise SettingsError(
+            "Invalid configuration: " + ", ".join(problems)
+            + ". Set it in the environment or in .env (see .env.example)."
+        ) from None
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return _load(Settings)
+
+
+@lru_cache
+def get_database_settings() -> DatabaseSettings:
+    return _load(DatabaseSettings)

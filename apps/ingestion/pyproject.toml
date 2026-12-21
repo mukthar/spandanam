@@ -1,0 +1,19 @@
+[project]
+name = "spandanam-ingestion"
+version = "0.1.0"
+description = "SPANDANAM RSS ingestion worker."
+requires-python = ">=3.12"
+# Ingestion reuses the API's settings, engine and models (the `app` package from
+# apps/api). Install apps/api first; it is not listed here on purpose, so pip and uv
+# never look for a package of that name on PyPI.
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["spandanam_ingestion*"]
