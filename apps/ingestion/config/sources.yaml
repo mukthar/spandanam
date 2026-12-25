@@ -1,0 +1,69 @@
+# The source registry (TDD section 5). Restart ingestion after changing it.
+#
+# id:      stable and unique; articles are tied to it, so never rename one.
+# enabled: false keeps the source listed but stops polling it.
+# Never put credentials here. How each feed was checked, and what its publisher's terms say,
+# is in documentation/rss-sources.md.
+#
+# PROPOSED, NOT YET APPROVED: every source stays disabled until Mukthar approves it (SP-011).
+sources:
+  - id: kerala_kaumudi
+    name: കേരള കൗമുദി
+    feed_url: https://keralakaumudi.com/rss/topstories
+    website_url: https://keralakaumudi.com
+    language: ml
+    enabled: false
+  - id: madhyamam
+    name: മാധ്യമം
+    feed_url: https://www.madhyamam.com/feeds.xml
+    website_url: https://www.madhyamam.com
+    language: ml
+    enabled: false
+  - id: janmabhumi
+    name: ജന്മഭൂമി
+    feed_url: https://janmabhumi.in/feed/
+    website_url: https://janmabhumi.in
+    language: ml
+    enabled: false
+  - id: siraj
+    name: സിറാജ്
+    feed_url: https://www.sirajlive.com/feed
+    website_url: https://www.sirajlive.com
+    language: ml
+    enabled: false
+  - id: asianet_news
+    name: ഏഷ്യാനെറ്റ് ന്യൂസ്
+    feed_url: https://www.asianetnews.com/rss
+    website_url: https://www.asianetnews.com
+    language: ml
+    enabled: false
+  - id: mediaone
+    name: മീഡിയവൺ
+    feed_url: https://www.mediaoneonline.com/feeds.xml
+    website_url: https://www.mediaoneonline.com
+    language: ml
+    enabled: false
+  - id: twentyfour_news
+    name: ട്വന്റിഫോർ ന്യൂസ്
+    feed_url: https://www.twentyfournews.com/feed
+    website_url: https://www.twentyfournews.com
+    language: ml
+    enabled: false
+  - id: reporter_live
+    name: റിപ്പോർട്ടർ ലൈവ്
+    feed_url: https://www.reporterlive.com/feed
+    website_url: https://www.reporterlive.com
+    language: ml
+    enabled: false
+  - id: oneindia_malayalam
+    name: വൺഇന്ത്യ മലയാളം
+    feed_url: https://malayalam.oneindia.com/rss/feeds/malayalam-news-fb.xml
+    website_url: https://malayalam.oneindia.com
+    language: ml
+    enabled: false
+  - id: doolnews
+    name: ഡൂൾന്യൂസ്
+    feed_url: https://www.doolnews.com/feed
+    website_url: https://www.doolnews.com
+    language: ml
+    enabled: false

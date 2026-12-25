@@ -9,7 +9,7 @@ The requirements are in [`docs/`](docs): the PRD (what), the TDD (how) and the d
 ```
 apps/web/          Next.js (TypeScript, Tailwind CSS): public feed and admin UI
 apps/api/          FastAPI: settings, database engine, Alembic migrations, /health, /api/v1
-apps/ingestion/    Python ingestion worker; reuses the API's settings and engine
+apps/ingestion/    Python ingestion worker; reuses the API's settings, engine and models
 packages/          shared code between apps (reserved)
 infrastructure/    docker-compose.yml for local PostgreSQL
 documentation/     runbooks and notes
@@ -47,7 +47,7 @@ You need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. 
    ```bash
    cd apps/api
    ../../.venv/bin/alembic upgrade head
-   ../../.venv/bin/alembic current      # prints the revision, e.g. "0001 (head)"
+   ../../.venv/bin/alembic current      # prints the revision, e.g. "0002 (head)"
    ```
 
    `alembic current` showing `(head)` means the database is up to date. `alembic history` lists every revision. Add a migration with `alembic revision --autogenerate -m "describe the change"` after changing models in `apps/api/app/models/`, and review the generated file before committing it.
@@ -61,10 +61,28 @@ You need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. 
 
    `/health` returns 503 when the database is unreachable. Versioned routes live under `/api/v1`. If a required setting is missing, the API refuses to start and names it.
 
-6. **Ingestion** (from `apps/ingestion`). For now it only checks that it can reach the database with the shared settings; RSS fetching and the 15-minute scheduler arrive in milestone M2:
+6. **Ingestion** (from `apps/ingestion`). The scheduler polls every enabled source at startup and then every 15 minutes, until you press Ctrl+C:
 
    ```bash
-   ../../.venv/bin/python -m spandanam_ingestion.healthcheck
+   ../../.venv/bin/python -m spandanam_ingestion.scheduler
+   ```
+
+   Other commands:
+
+   ```bash
+   ../../.venv/bin/python -m spandanam_ingestion.runner          # one pass, then exit
+   ../../.venv/bin/python -m spandanam_ingestion.check_sources   # try each feed; no database writes
+   ../../.venv/bin/python -m spandanam_ingestion.healthcheck     # can it reach the database?
+   ```
+
+   Publishers are listed in [`apps/ingestion/config/sources.yaml`](apps/ingestion/config/sources.yaml); restart ingestion after changing it. Feeds that are `enabled: false` are listed but not polled. [`documentation/rss-sources.md`](documentation/rss-sources.md) records how each feed was checked and what its publisher's terms say.
+
+   Only one run happens at a time, even across processes. Every run is a row in `ingestion_runs`, and every source's outcome is a row in `ingestion_source_logs`:
+
+   ```sql
+   SELECT s.code, l.status, l.articles_found, l.articles_inserted, l.error_message
+   FROM ingestion_source_logs l JOIN news_sources s ON s.id = l.source_id
+   ORDER BY l.attempted_at DESC LIMIT 20;
    ```
 
 7. **Web** (from `apps/web`):

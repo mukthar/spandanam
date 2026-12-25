@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+  <title>പരീക്ഷണ വാർത്ത</title>
+  <link>https://publisher-one.example/</link>
+  <description>Fixture feed. Every story is invented.</description>
+  <language>en-US</language>
+  <item>
+    <title>  തിരുവനന്തപുരത്ത് ശക്തമായ മഴ; സ്കൂളുകൾക്ക് അവധി  </title>
+    <link>https://publisher-one.example/news/rain-1?id=101&amp;utm_source=rss&amp;utm_medium=feed</link>
+    <pubDate>Fri, 18 Dec 2026 10:57:53 IST</pubDate>
+    <description><![CDATA[<p>ജില്ലയിൽ <b>മഞ്ഞ</b> അലർട്ട് &amp; ജാഗ്രത.</p><script>alert(1)</script>]]></description>
+    <content:encoded><![CDATA[<p>FULL ARTICLE BODY</p>]]></content:encoded>
+  </item>
+  <item>
+    <title><![CDATA[കൊച്ചി മെട്രോ &#8216;പുതിയ&#8217; പാത]]></title>
+    <link>https://publisher-one.example/news/metro-2</link>
+    <pubDate>Fri, 18 Dec 2026 04:00:00 +0000</pubDate>
+    <content:encoded><![CDATA[<p>FULL ARTICLE BODY</p>]]></content:encoded>
+  </item>
+  <item>
+    <title>തീയതിയില്ലാത്ത വാർത്ത</title>
+    <link>https://publisher-one.example/news/undated-3</link>
+  </item>
+  <item>
+    <title>കൊച്ചി മെട്രോ വീണ്ടും</title>
+    <link>https://publisher-one.example/news/metro-2?fbclid=abc</link>
+    <pubDate>Fri, 18 Dec 2026 04:05:00 +0000</pubDate>
+  </item>
+  <item>
+    <title>No usable link</title>
+    <link>javascript:alert(1)</link>
+  </item>
+</channel>
+</rss>

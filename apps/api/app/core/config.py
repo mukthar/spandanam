@@ -8,7 +8,7 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, SecretStr, ValidationError, field_validator
+from pydantic import Field, SecretStr, ValidationError, ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
@@ -53,6 +53,25 @@ class Settings(DatabaseSettings):
         return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
 
 
+class IngestionSettings(DatabaseSettings):
+    """What the feed fetcher needs, whether the scheduler or the API started the run."""
+
+    app_env: str = Field(default="development", alias="APP_ENV")
+    # Sent in the User-Agent so a publisher can reach whoever runs this copy.
+    contact: str = Field(default="", alias="INGESTION_CONTACT", pattern=r"^[\x20-\x7e]*$")
+    sources_file: Path = Field(default=REPO_ROOT / "apps/ingestion/config/sources.yaml",
+                               alias="INGESTION_SOURCES_FILE")
+    # Lets tests and the verify skill fetch fixture feeds from this machine.
+    allow_loopback: bool = Field(default=False, alias="INGESTION_ALLOW_LOOPBACK")
+
+    @field_validator("allow_loopback")
+    @classmethod
+    def loopback_only_in_tests(cls, value: bool, info: ValidationInfo) -> bool:
+        if value and info.data.get("app_env") != "test":
+            raise ValueError("only allowed when APP_ENV=test, because it weakens the SSRF guard")
+        return value
+
+
 def _load[T: BaseSettings](cls: type[T]) -> T:
     try:
         return cls()
@@ -76,3 +95,8 @@ def get_settings() -> Settings:
 @lru_cache
 def get_database_settings() -> DatabaseSettings:
     return _load(DatabaseSettings)
+
+
+@lru_cache
+def get_ingestion_settings() -> IngestionSettings:
+    return _load(IngestionSettings)

@@ -6,7 +6,13 @@ requires-python = ">=3.12"
 # Ingestion reuses the API's settings, engine and models (the `app` package from
 # apps/api). Install apps/api first; it is not listed here on purpose, so pip and uv
 # never look for a package of that name on PyPI.
-dependencies = []
+dependencies = [
+    "apscheduler>=3.11,<4",
+    "feedparser>=6.0.11,<7",
+    "httpx>=0.27",
+    "pydantic>=2.9",
+    "pyyaml>=6",
+]
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
