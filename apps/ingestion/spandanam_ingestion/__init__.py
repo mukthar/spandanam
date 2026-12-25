@@ -1,1 +1,1 @@
-"""SPANDANAM ingestion worker. Fetching, parsing and scheduling arrive in M2."""
+"""SPANDANAM ingestion worker: fetches RSS feeds and stores article metadata."""

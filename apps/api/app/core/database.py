@@ -11,7 +11,9 @@ from app.core.config import get_database_settings
 @lru_cache
 def get_engine() -> Engine:
     url = get_database_settings().database_url.get_secret_value()
-    return create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 5})
+    # hide_parameters keeps feed content and password hashes out of error messages and logs.
+    return create_engine(url, pool_pre_ping=True, hide_parameters=True,
+                         connect_args={"connect_timeout": 5})
 
 
 @lru_cache
