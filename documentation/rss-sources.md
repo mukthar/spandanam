@@ -2,11 +2,11 @@
 
 Working notes for SP-011. The list itself is in [`sources.yaml`](../apps/ingestion/config/sources.yaml).
 
-**Status: proposed, waiting for Mukthar's approval.** Every source is `enabled: false` until then.
+**Status: waiting for the publishers' permission.** On 25 December 2026 Mukthar decided to keep every source `enabled: false` until its publisher agrees. When one does, record the permission in the table below and enable that source.
 
 ## How the feeds were checked
 
-On 25 December 2026 each feed was opened once with a web reader and read for format, language, dates and descriptions. Some answers came from the reader's stored copy, as marked. The cloud session's network blocks publisher sites, so the feeds have **not** been run through SPANDANAM's own fetcher yet. Do that from a normal connection:
+On 25 December 2026 each feed was opened once with a web reader and read for format, language, dates and descriptions. Some answers came from the reader's stored copy, as marked. The cloud session's network blocks publisher sites, so the feeds have **not** been run through SPANDANAM's own fetcher yet. Once a publisher has agreed, do that from a normal connection. The command contacts every listed feed, including disabled ones:
 
 ```bash
 cd apps/ingestion
