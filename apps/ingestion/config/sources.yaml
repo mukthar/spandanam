@@ -5,7 +5,8 @@
 # Never put credentials here. How each feed was checked, and what its publisher's terms say,
 # is in documentation/rss-sources.md.
 #
-# PROPOSED, NOT YET APPROVED: every source stays disabled until Mukthar approves it (SP-011).
+# NOT APPROVED: Mukthar decided on 2026-12-25 to keep every source disabled until its publisher
+# agrees (SP-011). Enable a source only once that permission is recorded in the notes.
 sources:
   - id: kerala_kaumudi
     name: കേരള കൗമുദി
