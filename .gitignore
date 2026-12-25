@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# SPANDANAM: the TDD puts web helpers in apps/web/lib, which the Python "lib/" rule above would hide.
+!apps/web/lib/

@@ -1,1 +1,85 @@
-# spandanam
+# SPANDANAM
+
+Malayalam-first RSS news aggregator: headlines from trusted publishers in one latest-first feed, linking back to the original articles.
+
+The requirements are in [`docs/`](docs): the PRD (what), the TDD (how) and the development backlog (SP-001 to SP-050).
+
+## Layout
+
+```
+apps/web/          Next.js (TypeScript, Tailwind CSS): public feed and admin UI
+apps/api/          FastAPI: settings, database engine, Alembic migrations, /health, /api/v1
+apps/ingestion/    Python ingestion worker; reuses the API's settings and engine
+packages/          shared code between apps (reserved)
+infrastructure/    docker-compose.yml for local PostgreSQL
+documentation/     runbooks and notes
+tests/             acceptance and repository tests, plus fake test settings
+```
+
+## Local setup
+
+You need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. Commands run from the repository root unless a step says otherwise. On Windows, use PowerShell and replace `.venv/bin/` with `.venv\Scripts\`.
+
+1. **Configuration.** Copy `.env.example` to `.env` and set a random `SESSION_SECRET` (at least 32 characters). `.env` is git-ignored; never commit it. The API, ingestion and Alembic all read it from the repository root.
+
+   ```bash
+   cp .env.example .env
+   python -c "import secrets; print(secrets.token_urlsafe(48))"   # paste into SESSION_SECRET
+   ```
+
+2. **PostgreSQL.** Start the local database with docker compose and wait until it reports `healthy`:
+
+   ```bash
+   docker compose -f infrastructure/docker-compose.yml up -d
+   docker compose -f infrastructure/docker-compose.yml ps
+   ```
+
+3. **Python dependencies** (one virtual environment for the API and ingestion; install the API first because ingestion imports it):
+
+   ```bash
+   uv venv .venv
+   uv pip install --python .venv/bin/python -e "apps/api[test]"
+   uv pip install --python .venv/bin/python -e "apps/ingestion[test]"
+   ```
+
+4. **Migrations.** Build the schema with `alembic upgrade head`, then check where the database is:
+
+   ```bash
+   cd apps/api
+   ../../.venv/bin/alembic upgrade head
+   ../../.venv/bin/alembic current      # prints the revision, e.g. "0001 (head)"
+   ```
+
+   `alembic current` showing `(head)` means the database is up to date. `alembic history` lists every revision. Add a migration with `alembic revision --autogenerate -m "describe the change"` after changing models in `apps/api/app/models/`, and review the generated file before committing it.
+
+5. **API** (from `apps/api`):
+
+   ```bash
+   ../../.venv/bin/uvicorn app.main:app --reload --port 8000
+   curl http://127.0.0.1:8000/health    # {"status":"ok","database":"ok"}
+   ```
+
+   `/health` returns 503 when the database is unreachable. Versioned routes live under `/api/v1`. If a required setting is missing, the API refuses to start and names it.
+
+6. **Ingestion** (from `apps/ingestion`). For now it only checks that it can reach the database with the shared settings; RSS fetching and the 15-minute scheduler arrive in milestone M2:
+
+   ```bash
+   ../../.venv/bin/python -m spandanam_ingestion.healthcheck
+   ```
+
+7. **Web** (from `apps/web`):
+
+   ```bash
+   npm install
+   npm run dev          # http://localhost:3000
+   ```
+
+   `npm run build` then `npm start` serves the production build.
+
+## Checks
+
+```bash
+bash scripts/check.sh
+```
+
+This is the same command CI runs. It starts its own throwaway PostgreSQL (no Docker needed), installs dependencies, lints, type-checks and builds the web app, then runs every Python test suite. It uses only the fake values in `tests/fake.env`, never your `.env`. It needs Linux or WSL with PostgreSQL installed.
