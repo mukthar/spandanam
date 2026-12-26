@@ -3,6 +3,8 @@ name = "spandanam-api"
 version = "0.1.0"
 description = "SPANDANAM public and admin API (FastAPI)."
 requires-python = ">=3.12"
+# The admin routes also import apps/ingestion (`spandanam_ingestion`), for the source list and the
+# manual refresh. It is not listed here on purpose, for the same reason ingestion doesn't list `app`.
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.32",
@@ -10,6 +12,7 @@ dependencies = [
     "sqlalchemy>=2.0.36",
     "psycopg[binary]>=3.2",
     "alembic>=1.14",
+    "argon2-cffi>=23.1",
 ]
 
 [project.optional-dependencies]

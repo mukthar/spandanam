@@ -21,6 +21,14 @@ CODES = {
     404: "not_found",
     405: "method_not_allowed",
     409: "conflict",
+    429: "too_many_requests",
+    500: "internal_error",
+}
+
+# What any admin route that needs a session can answer.
+ADMIN_ERRORS = {
+    401: {"model": ErrorEnvelope, "description": "Not signed in, or the session has ended."},
+    403: {"model": ErrorEnvelope, "description": "The request came from another website."},
 }
 
 # What any /api/v1 route can answer, for the OpenAPI document.

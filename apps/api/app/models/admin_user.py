@@ -8,7 +8,7 @@ from app.models.base import Base, TimestampTZ, utcnow
 
 
 class AdminUser(Base):
-    """The table only. Creating admins and hashing passwords arrive in M4 (SP-030, SP-031)."""
+    """Created by `python -m app.bootstrap_admin`. Emails are stored in lower case."""
 
     __tablename__ = "admin_users"
 

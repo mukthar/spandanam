@@ -1,5 +1,7 @@
 """FastAPI entry point: `uvicorn app.main:app` from apps/api."""
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -12,6 +14,7 @@ from app.api.v1 import router as v1_router
 from app.core.config import get_settings
 from app.core.database import check_database
 from app.schemas.errors import CODES, ErrorDetail, ErrorEnvelope
+from spandanam_ingestion.logs import configure_logging
 
 API_PREFIX = "/api/v1"
 logger = logging.getLogger("spandanam.api")
@@ -22,9 +25,15 @@ def error_response(status: int, code: str, message: str) -> JSONResponse:
     return JSONResponse(envelope.model_dump(), status_code=status)
 
 
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    configure_logging()  # a manual refresh runs in this process, and its log lines belong here
+    yield
+
+
 def create_app() -> FastAPI:
     settings = get_settings()  # fails fast, naming any missing setting
-    app = FastAPI(title="SPANDANAM API", version="0.1.0")
+    app = FastAPI(title="SPANDANAM API", version="0.1.0", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.allowed_origin_list,
