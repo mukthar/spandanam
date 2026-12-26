@@ -13,12 +13,11 @@
   "dependencies": {
     "@fontsource-variable/noto-sans-malayalam": "^6.0.0",
     "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
+    "cn": "^0.5.2",
     "next": "16.5.3",
     "radix-ui": "^1.10.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tailwind-merge": "^3.7.3",
     "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
