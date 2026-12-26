@@ -1,10 +1,12 @@
 import asyncio
 import gzip
 import socket
+import threading
 
 import httpx
 import pytest
 
+from app.core.config import get_ingestion_settings
 from ingestion_support import fixture_bytes, ingestion_env  # noqa: F401
 from spandanam_ingestion import fetcher
 from spandanam_ingestion.errors import FetchError
@@ -181,6 +183,33 @@ def test_redirects_inwards_are_blocked(dns, location):
     with pytest.raises(FetchError, match="Blocked URL"):
         fetch(handler)
     assert len(hops) == 1
+
+
+@pytest.mark.parametrize("host", [
+    "127.0.0.1", "localhost", "127.1", "0x7f.0.0.1", "0177.0.0.1", "2130706433", "0.0.0.0", "[::1]", "[::ffff:127.0.0.1]",
+])
+def test_a_server_on_this_machine_is_never_contacted(monkeypatch, host):
+    """No mocks: a real server, the real resolver and the settings that production uses."""
+    monkeypatch.undo()
+    monkeypatch.setenv("APP_ENV", "production")
+    get_ingestion_settings.cache_clear()
+    contacted = threading.Event()
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        def accept():
+            try:
+                server.accept()[0].close()
+                contacted.set()
+            except OSError:  # nobody came before the server closed
+                pass
+
+        listener = threading.Thread(target=accept, daemon=True)
+        listener.start()
+        try:
+            with pytest.raises(FetchError, match="Blocked URL"):
+                fetch_feed(f"http://{host}:{server.getsockname()[1]}/feed")
+        finally:
+            get_ingestion_settings.cache_clear()
+    assert not contacted.is_set()
 
 
 def test_redirect_loops_end():

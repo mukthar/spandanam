@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Every payload sets window.pwned, so a browser test can tell whether any of them ran. -->
+<rss version="2.0">
+<channel>
+  <title>Hostile feed</title>
+  <link>https://hostile.example/</link>
+  <description>Fixture feed that tries to run scripts in the reader's browser.</description>
+  <item>
+    <title>Hostile markup</title>
+    <link>https://hostile.example/markup</link>
+    <pubDate>Fri, 18 Dec 2026 03:00:00 +0000</pubDate>
+    <description><![CDATA[<p onclick="window.pwned=1">Words before</p><script>window.pwned=1</script><img src="x" onerror="window.pwned=1"><svg onload="window.pwned=1"></svg><iframe srcdoc="<script>parent.pwned=1</script>"></iframe><p>and after</p>]]></description>
+  </item>
+  <item>
+    <title>Hostile escaped markup</title>
+    <link>https://hostile.example/escaped</link>
+    <pubDate>Fri, 18 Dec 2026 02:00:00 +0000</pubDate>
+    <description>&amp;lt;img src="x" onerror="window.pwned=1"&amp;gt; &amp;lt;script&amp;gt;window.pwned=1&amp;lt;/script&amp;gt;</description>
+  </item>
+  <item>
+    <title>Hostile headline &amp;lt;img src="x" onerror="window.pwned=1"&amp;gt;</title>
+    <link>https://hostile.example/headline</link>
+    <pubDate>Fri, 18 Dec 2026 01:00:00 +0000</pubDate>
+  </item>
+  <item>
+    <title>Hostile link</title>
+    <link>javascript:window.pwned=1</link>
+  </item>
+</channel>
+</rss>
