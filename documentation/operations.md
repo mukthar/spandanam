@@ -62,7 +62,8 @@ One failing feed never stops the others, and ingestion tries it again 15 minutes
 | --- | --- | --- |
 | `Timed out` | No complete answer within 30 seconds | Wait for the next polls. If it lasts, open the feed address in a browser |
 | `Could not resolve the host name` | The address doesn't exist, or this computer is offline | Check your connection, then the address in `sources.yaml` |
-| `Connection failed (…)` | The server refused or dropped the connection, or its certificate is invalid | Open the feed in a browser. Certificate problems are the publisher's to fix |
+| `Connection failed (…)` | The server refused or dropped the connection | Open the feed in a browser |
+| `The server's certificate could not be verified` | The publisher's certificate is wrong or expired, or this computer doesn't know its issuer yet | Open the feed address in Edge once, which lets Windows fetch a missing issuer, and try again. If Edge warns too, it is the publisher's to fix |
 | `HTTP 404`, `HTTP 410` | The feed has moved or ended | Find the new address on the publisher's site |
 | `HTTP 401`, `HTTP 403` | The publisher refuses automated readers | Switch the source off and ask the publisher. Don't work around it |
 | `HTTP 429` | The publisher finds the polling too frequent | Switch the source off and ask the publisher what is acceptable |

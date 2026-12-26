@@ -1,7 +1,10 @@
 import asyncio
 import gzip
 import socket
+import ssl
 import threading
+import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import httpx
 import pytest
@@ -217,3 +220,44 @@ def test_redirect_loops_end():
         fetch(lambda _: httpx.Response(302, headers={"location": "/feed"}))
     with pytest.raises(FetchError, match="without a destination"):
         fetch(lambda _: httpx.Response(302))
+
+
+def test_slow_certificate_loading_is_not_counted_against_the_publisher(monkeypatch, ingestion_env):  # noqa: F811
+    """Seen on Windows: httpx loaded its own certificate file for every feed, about 55 seconds each."""
+    class Feed(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Content-Type", "application/rss+xml")
+            self.end_headers()
+            self.wfile.write(b"ok")
+
+        def log_message(self, *args):
+            pass
+
+    loads, load = [], ssl.create_default_context
+
+    def slow_load(**kwargs):
+        loads.append(kwargs)
+        time.sleep(1.2)
+        return load(**kwargs)
+
+    monkeypatch.setattr(ssl, "create_default_context", slow_load)
+    monkeypatch.setattr(fetcher, "TOTAL_TIMEOUT_SECONDS", 1)
+    ingestion_env(INGESTION_ALLOW_LOOPBACK="true")
+    fetcher._tls_context.cache_clear()
+    with HTTPServer(("127.0.0.1", 0), Feed) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            for _ in range(2):
+                assert fetch_feed(f"http://127.0.0.1:{server.server_port}/feed").content == b"ok"
+        finally:
+            server.shutdown()
+            fetcher._tls_context.cache_clear()
+    assert loads == [{}]  # once, and from the operating system rather than a file
+
+
+def test_certificate_errors_are_named():
+    def handler(_):
+        raise httpx.ConnectError("x") from ssl.SSLCertVerificationError("self-signed")
+    with pytest.raises(FetchError, match="certificate could not be verified"):
+        fetch(handler)
