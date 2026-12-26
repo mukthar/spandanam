@@ -18,7 +18,7 @@ Checked on 26 December 2026 against the PRD's release criteria (section 11) and 
 | Criterion | Result | Evidence |
 | --- | --- | --- |
 | 10 configured feeds can be processed | **Blocked** | Ten sources are configured, and the scheduler processed ten test feeds in one run. The real ten are blockers 1 and 2 |
-| Enabled feeds are checked every 15 minutes | Passed with test feeds; **blocked** for real feeds | `test_ingestion_scheduler.py` checks the interval and that polls never overlap |
+| Enabled feeds are checked every 15 minutes | Passed with test feeds; **blocked** for real feeds | `test_ingestion_scheduler.py`. The real scheduler was also watched: it polled ten test feeds at 04:06:13 and again at 04:21:13 UTC, stored 25 articles the first time and added no repeats the second time |
 | New articles are saved and duplicate URLs from the same source are skipped | Passed | `test_ingestion_runner.py`, `test_pipeline.py` |
 | The feed is unified and latest-first | Passed | `test_api_articles.py`, `test_pipeline.py` |
 | Publisher, time, headline, optional description and original link are shown | Passed | `components.test.tsx`, `test_pipeline.py` |
