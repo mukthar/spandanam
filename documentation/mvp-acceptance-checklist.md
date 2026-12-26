@@ -10,14 +10,14 @@ Checked on 26 December 2026 against the PRD's release criteria (section 11) and 
 
 | # | Blocker | What clears it |
 | --- | --- | --- |
-| 1 | No publisher has given permission. The sources are switched on for Mukthar's private use only, which is not a basis for a public site. All seven publisher terms that were found restrict reuse | Before going public: permission from each publisher, recorded in [RSS sources](rss-sources.md), or a replacement source |
-| 2 | Only eight real feeds work. SPANDANAM read them on Mukthar's PC on 26 December 2026; Madhyamam and Oneindia refuse automated readers and are switched off | Two replacement feeds that pass `python -m spandanam_ingestion.check_sources`, then at least two scheduled runs with the real feeds |
+| 1 | No publisher has given permission. The sources are switched on for Mukthar's private use only, which is not a basis for a public site. All nine publisher terms that were found restrict reuse | Before going public: permission from each publisher, recorded in [RSS sources](rss-sources.md), or a replacement source |
+| 2 | SPANDANAM has read only eight of the ten feeds that are switched on, on Mukthar's PC on 26 December 2026. Onmanorama and Chandrika, which replaced Madhyamam and Oneindia, still have to be tried | Onmanorama and Chandrika pass `python -m spandanam_ingestion.check_sources` from a normal connection, then at least two scheduled runs with the real feeds |
 
 ## PRD release criteria
 
 | Criterion | Result | Evidence |
 | --- | --- | --- |
-| 10 configured feeds can be processed | **Blocked** | Ten sources are configured, and the scheduler processed ten test feeds in one run. The real ten are blocker 2 |
+| 10 configured feeds can be processed | **Blocked** | Ten sources are switched on, and the scheduler processed ten test feeds in one run. The real ten are blocker 2 |
 | Enabled feeds are checked every 15 minutes | Passed with test feeds; **blocked** for real feeds | `test_ingestion_scheduler.py`. The real scheduler was also watched: it polled ten test feeds at 04:06:13 and again at 04:21:13 UTC, stored 25 articles the first time and added no repeats the second time |
 | New articles are saved and duplicate URLs from the same source are skipped | Passed | `test_ingestion_runner.py`, `test_pipeline.py` |
 | The feed is unified and latest-first | Passed | `test_api_articles.py`, `test_pipeline.py` |

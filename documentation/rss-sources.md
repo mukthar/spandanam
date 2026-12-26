@@ -2,7 +2,7 @@
 
 Working notes for SP-011. The list itself is in [`sources.yaml`](../apps/ingestion/config/sources.yaml).
 
-**Status: eight sources are switched on, for Mukthar's private use only.** Mukthar decided this on 26 December 2026, as the only person who will use the site. It replaces the decision of 25 December to wait for permission.
+**Status: ten sources are switched on, for Mukthar's private use only.** Mukthar decided this on 26 December 2026, as the only person who will use the site. It replaces the decision of 25 December to wait for permission.
 
 **No publisher has given permission.** Private use is not a basis for a public site: before anyone else can open it, get each publisher's permission and record it in the table below, or switch that source off. Some terms restrict even private use by automated readers, notably Oneindia's and Janmabhumi's. To switch a source off, set `enabled: false` in `sources.yaml` and restart ingestion.
 
@@ -24,6 +24,8 @@ On 26 December 2026 Mukthar ran that command on their own PC. Eight feeds worked
 
 Don't work around either block, for example by posing as a browser.
 
+Mukthar chose Onmanorama and Chandrika to replace them. **Those two have not been read by SPANDANAM yet**, only with a web reader on 26 December 2026. Run the command again to check them.
+
 ## Sources
 
 The terms were read on 25 and 26 December 2026. "Not found" means a terms page wasn't found or couldn't be opened. It does not mean reuse is allowed.
@@ -40,23 +42,16 @@ The terms were read on 25 and 26 December 2026. "Not found" means a terms page w
 | Reporter Live | RSS 2.0, at least 17 items, current. Carries full article text, which is not stored | [Terms](https://www.reporterlive.com/pages/terms-and-conditions): personal, non-commercial use only; no copying without permission. RSS not mentioned |
 | Oneindia Malayalam (off) | RSS 2.0, 30 items; stored copy from 24 December | [Terms](https://www.oneindia.com/terms-service.html): personal, non-commercial use only; no robots or other automated access. RSS not mentioned |
 | DoolNews | RSS 2.0, 25 items; stored copy from 24 December. Declares `en-US` but is Malayalam | [Terms](https://www.doolnews.com/terms-and-conditions): personal, non-commercial use only; no copying. Linking is allowed. RSS not mentioned |
+| Onmanorama (English, Kerala news) | RSS 2.0, 10 items with descriptions; stored copy from 25 December | [RSS terms](https://www.onmanorama.com/rss.html): personal use of the feeds is allowed; commercial use needs consent. Automated access not mentioned |
+| Chandrika | RSS 2.0, 10 items with descriptions, current. Declares `en-US` but is Malayalam | [Terms](https://epaper.chandrikadaily.com/terms): no copying or reuse without written consent, no AI training or data mining. Personal use and RSS not mentioned |
 
 SPANDANAM stores only the headline, a short description (at most 1,000 characters), the date and the link. Permission still has to be settled with the publishers before any public release (TDD section 17).
-
-## Possible replacements
-
-Checked on 26 December 2026 with a web reader only. None is in `sources.yaml` until Mukthar chooses.
-
-| Source | What the feed showed | Publisher's terms |
-| --- | --- | --- |
-| Onmanorama, Kerala news (English) | [RSS 2.0](https://www.onmanorama.com/kerala.feeds.onmrss.xml), 10 items with descriptions, current | [RSS terms](https://www.onmanorama.com/rss.html): personal use of the feeds is allowed; commercial use needs consent. Automated access not mentioned |
-| Chandrika | [RSS 2.0](https://www.chandrikadaily.com/feed), 10 items with descriptions, current. Declares `en-US` but is Malayalam | [Terms](https://epaper.chandrikadaily.com/terms): no copying or reuse without written consent, no AI training or data mining. Personal use and RSS not mentioned |
-| Thejas News | [RSS 2.0](https://www.thejasnews.com/feeds.xml), 109 items, current. Almost none have a description | Not found |
 
 ## Not included
 
 | Source | Why |
 | --- | --- |
+| Thejas News | A spare. [The feed](https://www.thejasnews.com/feeds.xml) works and is current, but almost no article has a description, and no terms page was found |
 | Mathrubhumi | The old FeedBurner feed stopped in February 2022, and `mathrubhumi.com/rss/latest-news` could not be opened |
 | Suprabhaatham | The feed works but isn't well-formed XML, many descriptions are empty, and its newest article was four days old on 26 December |
 | Jaihind, Kairali News | The feeds open, but their newest articles are months old |

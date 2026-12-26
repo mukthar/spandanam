@@ -68,3 +68,15 @@ sources:
     website_url: https://www.doolnews.com
     language: ml
     enabled: true
+  - id: onmanorama
+    name: Onmanorama
+    feed_url: https://www.onmanorama.com/kerala.feeds.onmrss.xml
+    website_url: https://www.onmanorama.com
+    language: en
+    enabled: true
+  - id: chandrika
+    name: ചന്ദ്രിക
+    feed_url: https://www.chandrikadaily.com/feed
+    website_url: https://www.chandrikadaily.com
+    language: ml
+    enabled: true
