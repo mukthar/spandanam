@@ -50,7 +50,7 @@ For these steps you need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) 
    ```bash
    cd apps/api
    ../../.venv/bin/alembic upgrade head
-   ../../.venv/bin/alembic current      # prints the revision, e.g. "0004 (head)"
+   ../../.venv/bin/alembic current      # prints the revision, e.g. "0005 (head)"
    ```
 
    `alembic current` showing `(head)` means the database is up to date. `alembic history` lists every revision. Add a migration with `alembic revision --autogenerate -m "describe the change"` after changing models in `apps/api/app/models/`, and review the generated file before committing it.

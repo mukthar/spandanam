@@ -45,7 +45,23 @@ The terms were read on 25 and 26 December 2026. "Not found" means a terms page w
 | Onmanorama (English, Kerala news) | RSS 2.0, 10 items with descriptions; stored copy from 25 December | [RSS terms](https://www.onmanorama.com/rss.html): personal use of the feeds is allowed; commercial use needs consent. Automated access not mentioned |
 | Chandrika | RSS 2.0, 10 items with descriptions, current. Declares `en-US` but is Malayalam | [Terms](https://epaper.chandrikadaily.com/terms): no copying or reuse without written consent, no AI training or data mining. Personal use and RSS not mentioned |
 
-SPANDANAM stores only the headline, a short description (at most 1,000 characters), the date and the link. Permission still has to be settled with the publishers before any public release (TDD section 17).
+SPANDANAM stores only the headline, a short description (at most 1,000 characters), the date, the link and the picture's address. Permission still has to be settled with the publishers before any public release (TDD section 17).
+
+## Pictures
+
+On 26 December 2026 Mukthar asked for a picture with each story. The app takes the picture's address from the feed and the reader's browser loads the picture from the publisher. It never downloads or stores a picture, and never looks for one on the publisher's pages.
+
+Each feed was opened once that day in a browser on Mukthar's PC, and one picture from each was tried on the running site:
+
+| Feeds | Pictures |
+| --- | --- |
+| Kerala Kaumudi, Janmabhumi, Asianet News, MediaOne, Onmanorama | With almost every article. They load |
+| Reporter Live | With every article, but its site refuses pictures to other websites, so they don't appear |
+| Siraj, 24 News, DoolNews, Chandrika | None in the feed |
+
+Reporter Live's block can be avoided by hiding which site is asking. Don't: it is the publisher's choice, like the two blocks above.
+
+Pictures often belong to photographers or agencies. **Before anyone else can open the site, get permission for the pictures too,** separately from the headlines, or remove them.
 
 ## Not included
 

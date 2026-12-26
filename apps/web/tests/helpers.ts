@@ -7,6 +7,7 @@ export function article(id: string, changes: Partial<Article> = {}): Article {
     description: null,
     original_url: `https://publisher.example/${id}`,
     language: "ml",
+    image_url: null,
     published_at: "2026-12-20T08:30:00Z",
     collected_at: "2026-12-20T08:35:00Z",
     source: { id: "s1", name: "മാതൃക", website_url: null },

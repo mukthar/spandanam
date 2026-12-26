@@ -1,16 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { Article, Story } from "@spandanam/shared-types/articles";
 
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { formatPublishedAt } from "@/lib/format";
 
+/** Ingestion only stores http(s) links; this keeps any other kind from ever being used. */
+const isWebLink = (url: string) => /^https?:\/\//i.test(url);
+
 /** The publisher's own words, shown exactly as they came. */
 function Headline({ article }: { article: Article }) {
-  // Ingestion only stores http(s) links; this keeps any other kind from ever being clickable.
-  if (!/^https?:\/\//i.test(article.original_url)) return article.title;
+  if (!isWebLink(article.original_url)) return article.title;
   return (
     <a
       href={article.original_url}
@@ -96,15 +98,49 @@ function OtherArticles({ articles, sourceCount }: { articles: Article[]; sourceC
   );
 }
 
+/**
+ * The first picture that loads. The browser gets it from the publisher; this site keeps no copy.
+ *
+ * A publisher may refuse to show its pictures here. The next one is tried, and then none is shown.
+ */
+function Picture({ urls }: { urls: string[] }) {
+  const [failed, setFailed] = useState(0);
+  // A picture in the server's page can fail before React is listening for it.
+  const check = useCallback((image: HTMLImageElement | null) => {
+    if (image?.complete && image.naturalWidth === 0) setFailed((count) => count + 1);
+  }, []);
+  if (failed >= urls.length) return null;
+  return (
+    // next/image would fetch the picture and store a copy on this site's server.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      key={failed}
+      ref={check}
+      src={urls[failed]}
+      alt="" // the headline beside it says what the story is
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(failed + 1)}
+      className="aspect-4/3 w-24 shrink-0 self-start rounded-md bg-muted object-cover sm:w-36"
+    />
+  );
+}
+
 /** One story: its newest article, and on request the others about it. */
 export function StoryItem({ story }: { story: Story }) {
   const [article, ...others] = story.articles;
+  const pictures = story.articles.flatMap(({ image_url }) => (image_url && isWebLink(image_url) ? [image_url] : []));
   return (
     <article className="py-4">
-      <h3 lang={article.language ?? undefined} className="text-lg leading-relaxed font-semibold wrap-anywhere">
-        <Headline article={article} />
-      </h3>
-      <Description article={article} />
+      <div className="flex gap-4">
+        <div className="min-w-0 flex-1">
+          <h3 lang={article.language ?? undefined} className="text-lg leading-relaxed font-semibold wrap-anywhere">
+            <Headline article={article} />
+          </h3>
+          <Description article={article} />
+        </div>
+        <Picture urls={pictures} />
+      </div>
       {others.length > 0 && <OtherArticles articles={others} sourceCount={story.source_count} />}
     </article>
   );

@@ -13,6 +13,8 @@ export interface Article {
   description: string | null;
   original_url: string;
   language: string | null;
+  /** The publisher's own picture (http or https), named by the feed. Null when it names none. */
+  image_url: string | null;
   /** UTC, ISO 8601. Null when the publisher gave no usable date. */
   published_at: string | null;
   /** UTC, ISO 8601. */

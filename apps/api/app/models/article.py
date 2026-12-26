@@ -18,6 +18,7 @@ class Article(Base):
     original_url: Mapped[str] = mapped_column(Text)
     normalized_url: Mapped[str] = mapped_column(Text)
     language: Mapped[str | None] = mapped_column(String(10))
+    image_url: Mapped[str | None] = mapped_column(Text)  # a link to the publisher's picture, never a copy
     published_at: Mapped[datetime | None] = mapped_column(TimestampTZ)
     collected_at: Mapped[datetime] = mapped_column(TimestampTZ)
     # Articles about the same story share this value. Null: no other publisher has the story.

@@ -156,6 +156,7 @@ class _ActiveRun:
             if normalized and not articles:
                 raise SourceError("No entry has a usable headline and link")
         with get_sessionmaker().begin() as session:
+            persistence.add_missing_images(session, source_id, articles)
             new = drop_known(session, source_id, articles)
             inserted = persistence.insert_articles(session, source_id, new, utcnow())
             persistence.record_source_result(
