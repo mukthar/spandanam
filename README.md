@@ -7,10 +7,10 @@ The requirements are in [`docs/`](docs): the PRD (what), the TDD (how) and the d
 ## Layout
 
 ```
-apps/web/          Next.js (TypeScript, Tailwind CSS): public feed and admin UI
+apps/web/          Next.js (TypeScript, Tailwind CSS, shadcn/ui): public feed and admin UI
 apps/api/          FastAPI: settings, database engine, Alembic migrations, /health, /api/v1
 apps/ingestion/    Python ingestion worker; reuses the API's settings, engine and models
-packages/          shared code between apps (reserved)
+packages/          TypeScript types for the API's responses, used by the web app
 infrastructure/    docker-compose.yml for local PostgreSQL
 documentation/     runbooks and notes
 tests/             acceptance and repository tests, plus fake test settings
@@ -59,7 +59,7 @@ You need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. 
    curl http://127.0.0.1:8000/health    # {"status":"ok","database":"ok"}
    ```
 
-   `/health` returns 503 when the database is unreachable. Versioned routes live under `/api/v1`. If a required setting is missing, the API refuses to start and names it.
+   `/health` returns 503 when the database is unreachable. Versioned routes live under `/api/v1`, and `http://127.0.0.1:8000/docs` lists them with their responses. The public feed is `GET /api/v1/articles?limit=30&offset=0`, newest first. Every error looks like `{"error": {"code": "...", "message": "..."}}`. If a required setting is missing, the API refuses to start and names it.
 
 6. **Ingestion** (from `apps/ingestion`). The scheduler polls every enabled source at startup and then every 15 minutes, until you press Ctrl+C:
 
@@ -85,14 +85,23 @@ You need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. 
    ORDER BY l.attempted_at DESC LIMIT 20;
    ```
 
-7. **Web** (from `apps/web`):
+   **Sample articles.** All publisher feeds are switched off until their publishers agree, so a new database has nothing to show. This adds 76 invented articles without fetching anything, and `--clear` removes them again:
+
+   ```bash
+   ../../.venv/bin/python -m spandanam_ingestion.sample_articles
+   ../../.venv/bin/python -m spandanam_ingestion.sample_articles --clear
+   ```
+
+7. **Web** (from `apps/web`, with the API running):
 
    ```bash
    npm install
    npm run dev          # http://localhost:3000
    ```
 
-   `npm run build` then `npm start` serves the production build.
+   `npm run build` then `npm start` serves the production build. `npm test` runs the component tests.
+
+   The web app looks for the API at `http://127.0.0.1:8000`. To use another address, set `NEXT_PUBLIC_API_BASE_URL` in `apps/web/.env.local` before building, and add the web app's own address to the API's `ALLOWED_ORIGINS`. Open the site as `localhost`, not `127.0.0.1`, or the browser blocks "load more".
 
 ## Checks
 
@@ -100,4 +109,4 @@ You need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. 
 bash scripts/check.sh
 ```
 
-This is the same command CI runs. It starts its own throwaway PostgreSQL (no Docker needed), installs dependencies, lints, type-checks and builds the web app, then runs every Python test suite. It uses only the fake values in `tests/fake.env`, never your `.env`. It needs Linux or WSL with PostgreSQL installed.
+This is the same command CI runs. It starts its own throwaway PostgreSQL (no Docker needed), installs dependencies, lints, type-checks, tests and builds the web app, then runs every Python test suite. It uses only the fake values in `tests/fake.env`, never your `.env`. It needs Linux or WSL with PostgreSQL installed.
