@@ -4,8 +4,8 @@ from collections.abc import Sequence
 from dataclasses import asdict
 from datetime import datetime
 
-from sqlalchemy import select, update
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import Text, any_, cast, select, update
+from sqlalchemy.dialects.postgresql import ARRAY, insert
 from sqlalchemy.orm import Session
 
 from app.models import Article, IngestionRun, IngestionSourceLog, NewsSource, RunStatus, SourceStatus
@@ -50,6 +50,28 @@ def insert_articles(session: Session, source_id: uuid.UUID, articles: Sequence[N
     rows = [{"id": uuid.uuid4(), "source_id": source_id, "collected_at": collected_at,
              "created_at": collected_at, **asdict(article)} for article in articles]
     return len(session.scalars(statement, rows).all())  # SQLAlchemy batches large lists
+
+
+def add_missing_images(session: Session, source_id: uuid.UUID, articles: Sequence[NormalizedArticle]) -> int:
+    """Give saved articles that have no picture the one their feed names now; return how many got one.
+
+    Covers articles saved before pictures were, and publishers that add the picture later. Nothing
+    else about a saved article changes.
+    """
+    images: dict[str, str] = {}
+    for article in articles:
+        if article.image_url:
+            images.setdefault(article.normalized_url, article.image_url)
+    if not images:
+        return 0
+    urls = cast(list(images), ARRAY(Text))  # one parameter, however long the feed is
+    missing = session.execute(
+        select(Article.id, Article.normalized_url)
+        .where(Article.source_id == source_id, Article.image_url.is_(None),
+               Article.normalized_url == any_(urls))).all()
+    if missing:
+        session.execute(update(Article), [{"id": row.id, "image_url": images[row.normalized_url]} for row in missing])
+    return len(missing)
 
 
 def record_source_result(session: Session, *, run_id: uuid.UUID, source_id: uuid.UUID,

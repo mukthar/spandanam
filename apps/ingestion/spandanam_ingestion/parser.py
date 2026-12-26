@@ -32,6 +32,7 @@ class RawEntry:
     description: str | None
     published_at: datetime | None
     language: str | None
+    image_url: str | None = None
 
 
 @dataclass(frozen=True)
@@ -75,6 +76,7 @@ def _raw_entry(entry: feedparser.FeedParserDict, feed_language: str | None) -> R
         description=_description(entry),
         published_at=_date(entry),
         language=title.get("language") or feed_language,
+        image_url=_image_url(entry),
     )
 
 
@@ -85,6 +87,21 @@ def _description(entry: feedparser.FeedParserDict) -> str | None:
     if not summary or any(summary == body.get("value") for body in entry.get("content") or []):
         return None
     return summary
+
+
+def _image_url(entry: feedparser.FeedParserDict) -> str | None:
+    """The picture the feed names for this entry. Thumbnails come first, because cards are small.
+
+    Pictures inside the description or article HTML are ignored: they can be adverts or trackers.
+    """
+    pictures = [item.get("url") for item in entry.get("media_thumbnail") or []]
+    pictures += [item.get("url") for item in entry.get("media_content") or [] if _is_image(item)]
+    pictures += [item.get("href") for item in entry.get("enclosures") or [] if _is_image(item)]
+    return next((url for url in pictures if url), None)
+
+
+def _is_image(item: dict) -> bool:
+    return item.get("medium") == "image" or (item.get("type") or "").lower().startswith("image/")
 
 
 def _date(entry: feedparser.FeedParserDict) -> datetime | None:

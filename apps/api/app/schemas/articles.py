@@ -28,6 +28,7 @@ class ArticleOut(BaseModel):
     description: str | None
     original_url: str
     language: str | None
+    image_url: str | None
     published_at: UtcDatetime | None
     collected_at: UtcDatetime
     source: ArticleSource

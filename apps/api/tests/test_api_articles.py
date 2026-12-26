@@ -80,13 +80,15 @@ def add(session, source, title, published=None, collected=NOW, **fields):
 
 def test_response_matches_the_contract(client, session):
     source = add_source(session, "മാതൃക")
-    article = add(session, source, TITLE, NOW - timedelta(minutes=30), description="വിവരണം", language="ml")
+    article = add(session, source, TITLE, NOW - timedelta(minutes=30), description="വിവരണം", language="ml",
+                  image_url="https://publisher.example/p.webp")
     r = client.get(URL)
     assert r.status_code == 200
     assert r.json() == {
         "items": [{
             "id": str(article.id), "title": TITLE, "description": "വിവരണം",
             "original_url": article.original_url, "language": "ml",
+            "image_url": "https://publisher.example/p.webp",
             "published_at": "2026-12-20T08:30:00Z", "collected_at": "2026-12-20T09:00:00Z",
             "source": {"id": str(source.id), "name": "മാതൃക", "website_url": "https://publisher.example"},
         }],

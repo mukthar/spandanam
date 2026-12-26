@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
@@ -73,6 +73,24 @@ test("a story from several publishers shows one headline and lists the others on
 test("a story from one publisher has no list of others", () => {
   render(<StoryItem story={story("1")} />);
   expect(screen.queryByRole("button")).toBeNull();
+});
+
+const picture = () => document.querySelector("img");
+
+test("a story shows the newest picture it has, then the next one, then none", () => {
+  const others = ["2", "3"].map((id) => article(id, { image_url: `https://publisher.example/${id}.webp` }));
+  render(<StoryItem story={story("1", ...others)} />);
+  expect(picture()?.getAttribute("src")).toBe("https://publisher.example/2.webp");
+  fireEvent.error(picture()!);
+  expect(picture()?.getAttribute("src")).toBe("https://publisher.example/3.webp");
+  fireEvent.error(picture()!);
+  expect(picture()).toBeNull();
+  expect(screen.getByText("വാർത്ത 1")).toBeTruthy();
+});
+
+test("a picture link that isn't http(s) is never loaded", () => {
+  render(<StoryItem story={{ ...story("1"), articles: [article("1", { image_url: "data:image/png;base64,AA" })] }} />);
+  expect(picture()).toBeNull();
 });
 
 test("top stories come first and are not repeated below", () => {

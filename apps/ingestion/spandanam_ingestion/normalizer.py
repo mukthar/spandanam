@@ -34,6 +34,7 @@ class NormalizedArticle:
     normalized_url: str
     language: str | None
     published_at: datetime | None
+    image_url: str | None = None
 
 
 def normalize_entry(entry: RawEntry, *, source_language: str | None, now: datetime) -> NormalizedArticle | None:
@@ -52,6 +53,7 @@ def normalize_entry(entry: RawEntry, *, source_language: str | None, now: dateti
         # The configured language wins: many Malayalam feeds still declare WordPress's default en-US.
         language=source_language or _language(entry.language),
         published_at=_reliable_date(entry.published_at, now),
+        image_url=_image_url(entry.image_url),
     )
 
 
@@ -73,6 +75,12 @@ def normalize_url(value: str) -> str | None:
     host = host.removesuffix(":443" if scheme == "https" else ":80")
     kept = [pair for pair in (query or "").split("&") if pair and not _is_tracking(pair)]
     return f"{scheme}://{host}{path}" + ("?" + "&".join(kept) if kept else "")
+
+
+def _image_url(value: str | None) -> str | None:
+    """The link as published, or None when a browser couldn't load it as an http(s) picture."""
+    value = _UNSTORABLE.sub("", value or "").strip()
+    return value if normalize_url(value) else None
 
 
 def _is_tracking(pair: str) -> bool:
