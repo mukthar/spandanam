@@ -13,13 +13,13 @@ export function FeedError() {
 
   return (
     <Alert>
-      <AlertTitle>വാർത്തകൾ ലോഡ് ചെയ്യാനായില്ല</AlertTitle>
+      <AlertTitle className="line-clamp-none">വാർത്തകൾ ലോഡ് ചെയ്യാനായില്ല</AlertTitle>
       <AlertDescription>
         <p>അൽപ്പസമയത്തിനു ശേഷം വീണ്ടും ശ്രമിക്കുക.</p>
         <Button
           variant="outline"
           size="sm"
-          className="mt-2"
+          className="mt-2 aria-disabled:pointer-events-none aria-disabled:opacity-50"
           aria-disabled={retrying}
           onClick={() => startTransition(() => router.refresh())}
         >

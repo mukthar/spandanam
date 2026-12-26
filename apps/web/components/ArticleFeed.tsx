@@ -32,7 +32,7 @@ export function ArticleFeed({ firstPage }: { firstPage: ArticlePage }) {
   if (feed.articles.length === 0) {
     return (
       <Alert role="status">
-        <AlertTitle>ഇപ്പോൾ വാർത്തകളൊന്നുമില്ല</AlertTitle>
+        <AlertTitle className="line-clamp-none">ഇപ്പോൾ വാർത്തകളൊന്നുമില്ല</AlertTitle>
         <AlertDescription>പുതിയ വാർത്തകൾ എത്തുമ്പോൾ ഇവിടെ കാണാം.</AlertDescription>
       </Alert>
     );
@@ -50,12 +50,17 @@ export function ArticleFeed({ firstPage }: { firstPage: ArticlePage }) {
       <div className="flex flex-col items-center gap-3 py-6">
         {status === "failed" && (
           <Alert variant="destructive">
-            <AlertTitle>കൂടുതൽ വാർത്തകൾ ലോഡ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</AlertTitle>
+            <AlertTitle className="line-clamp-none">കൂടുതൽ വാർത്തകൾ ലോഡ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</AlertTitle>
           </Alert>
         )}
         {feed.hasMore ? (
           // aria-disabled, not disabled, so keyboard focus stays here while a page loads.
-          <Button variant="outline" onClick={loadMore} aria-disabled={status === "loading"}>
+          <Button
+            variant="outline"
+            onClick={loadMore}
+            aria-disabled={status === "loading"}
+            className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+          >
             {status === "loading" ? "ലോഡ് ചെയ്യുന്നു…" : "കൂടുതൽ വാർത്തകൾ"}
           </Button>
         ) : (
