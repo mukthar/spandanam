@@ -1,4 +1,4 @@
-import type { Article, ArticlePage } from "@spandanam/shared-types/articles";
+import type { Article, Story, StoryPage } from "@spandanam/shared-types/articles";
 
 export function article(id: string, changes: Partial<Article> = {}): Article {
   return {
@@ -14,6 +14,12 @@ export function article(id: string, changes: Partial<Article> = {}): Article {
   };
 }
 
-export function page(ids: string[], offset: number, has_more: boolean): ArticlePage {
-  return { items: ids.map((id) => article(id)), limit: 30, offset, has_more };
+/** A story whose main article is `id`, followed by any others. */
+export function story(id: string, ...others: Article[]): Story {
+  const articles = [article(id), ...others];
+  return { id: `story-${id}`, source_count: new Set(articles.map((a) => a.source.id)).size, articles };
+}
+
+export function page(ids: string[], next_cursor: string | null): StoryPage {
+  return { items: ids.map((id) => story(id)), next_cursor };
 }

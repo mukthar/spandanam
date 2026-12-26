@@ -3,7 +3,7 @@
     python -m spandanam_ingestion.sample_articles            # add them; safe to repeat
     python -m spandanam_ingestion.sample_articles --clear    # remove them again
 
-Nothing here is fetched and no story is real. Both sample publishers are named as samples, are
+Nothing here is fetched and no story is real. The sample publishers are named as samples, are
 disabled, and link to example.com. Development only: refused when APP_ENV=production.
 """
 import argparse
@@ -19,15 +19,18 @@ from app.core.database import get_sessionmaker
 from app.models import Article, IngestionSourceLog, NewsSource
 from spandanam_ingestion.normalizer import NormalizedArticle
 from spandanam_ingestion.persistence import insert_articles
+from spandanam_ingestion.story_grouping import group_recent
 
 SITE = "https://example.com"
 SOURCES = {  # code: (name, language)
     "sample_malayalam": ("മാതൃകാ വാർത്ത (സാമ്പിൾ)", "ml"),
+    "sample_malayalam_two": ("രണ്ടാം മാതൃക (സാമ്പിൾ)", "ml"),
     "sample_english": ("Sample News", "en"),
 }
 
 # (source, headline, description). They cover the awkward cases: conjuncts, chillu letters,
-# quotes and dashes, a very long headline, no description, and English among Malayalam.
+# quotes and dashes, a very long headline, no description, English among Malayalam, and one story
+# that two publishers word differently.
 FEATURED = [
     ("sample_malayalam", "സംസ്ഥാനത്ത് ശക്തമായ മഴയ്ക്ക് സാധ്യത; അഞ്ച് ജില്ലകളിൽ മഞ്ഞ അലർട്ട്",
      "മലയോര മേഖലകളിൽ താമസിക്കുന്നവർ ജാഗ്രത പാലിക്കണമെന്ന് മുന്നറിയിപ്പ്. ഇത് സാമ്പിൾ വാർത്തയാണ്."),
@@ -41,6 +44,8 @@ FEATURED = [
     ("sample_english", "State school arts festival: organisers publish the full schedule", None),
     ("sample_malayalam", "ക്ഷേത്രോത്സവത്തിന് കൊടിയേറി; ജ്യോതിശ്ശാസ്ത്ര പ്രദർശനവും ഒരുക്കി",
      "രാത്രി എട്ടിന് സാംസ്കാരിക സമ്മേളനം. ഇത് സാമ്പിൾ വാർത്തയാണ്."),
+    ("sample_malayalam_two", "ശക്തമായ മഴ: സംസ്ഥാനത്ത് അഞ്ച് ജില്ലകളില്‍ മഞ്ഞ അലര്‍ട്ട് പ്രഖ്യാപിച്ചു",
+     "മലയോര മേഖലകളിൽ ജാഗ്രത വേണമെന്ന് മുന്നറിയിപ്പ്. ഇത് സാമ്പിൾ വാർത്തയാണ്."),
 ]
 PLACES = ["തിരുവനന്തപുരം", "കൊല്ലം", "പത്തനംതിട്ട", "ആലപ്പുഴ", "കോട്ടയം", "ഇടുക്കി", "എറണാകുളം",
           "തൃശ്ശൂർ", "പാലക്കാട്", "മലപ്പുറം", "കോഴിക്കോട്", "വയനാട്", "കണ്ണൂർ", "കാസർകോട്"]
@@ -55,7 +60,7 @@ UNDATED = 7  # this one has no publication time
 
 
 def build(now: datetime) -> list[tuple[str, NormalizedArticle]]:
-    """76 articles as (source code, article), newest first, spread over about two days."""
+    """77 articles as (source code, article), newest first, spread over about two days."""
     stories = FEATURED + [("sample_malayalam", f"{place}: {headline}", description)
                           for headline, description in TOPICS for place in PLACES]
     result = []
@@ -84,7 +89,9 @@ def add_samples(session: Session, now: datetime) -> int:
             ids[code] = source.id
     session.flush()
     samples = build(now)
-    return sum(insert_articles(session, ids[code], [a for c, a in samples if c == code], now) for code in SOURCES)
+    added = sum(insert_articles(session, ids[code], [a for c, a in samples if c == code], now) for code in SOURCES)
+    group_recent(session, now)
+    return added
 
 
 def clear_samples(session: Session) -> int:

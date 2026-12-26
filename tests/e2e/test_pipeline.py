@@ -181,7 +181,7 @@ def articles(offset=0):
 
 def headlines(page):
     # The link also holds a note for screen readers, after the headline itself.
-    return page.locator("article h2 a").evaluate_all("links => links.map(link => link.firstChild.textContent)")
+    return page.locator("article h3 a").evaluate_all("links => links.map(link => link.firstChild.textContent)")
 
 
 def test_fixture_feeds_become_visible_articles(system, open_page):

@@ -1,4 +1,4 @@
-/** Public article responses. Mirrors apps/api/app/schemas/articles.py; change both together. */
+/** Public feed responses. Mirrors apps/api/app/schemas/articles.py and stories.py; change both together. */
 
 export interface ArticleSource {
   id: string;
@@ -20,9 +20,16 @@ export interface Article {
   source: ArticleSource;
 }
 
-export interface ArticlePage {
-  items: Article[];
-  limit: number;
-  offset: number;
-  has_more: boolean;
+/** The same news from one or more publishers. */
+export interface Story {
+  id: string;
+  source_count: number;
+  /** Newest first, never empty. */
+  articles: Article[];
+}
+
+export interface StoryPage {
+  items: Story[];
+  /** Pass it back to get the next page. Null on the last page. */
+  next_cursor: string | null;
 }

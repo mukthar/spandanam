@@ -47,7 +47,7 @@ You need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. 
    ```bash
    cd apps/api
    ../../.venv/bin/alembic upgrade head
-   ../../.venv/bin/alembic current      # prints the revision, e.g. "0003 (head)"
+   ../../.venv/bin/alembic current      # prints the revision, e.g. "0004 (head)"
    ```
 
    `alembic current` showing `(head)` means the database is up to date. `alembic history` lists every revision. Add a migration with `alembic revision --autogenerate -m "describe the change"` after changing models in `apps/api/app/models/`, and review the generated file before committing it.
@@ -68,7 +68,7 @@ You need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. 
    curl http://127.0.0.1:8000/health    # {"status":"ok","database":"ok"}
    ```
 
-   `/health` returns 503 when the database is unreachable. Versioned routes live under `/api/v1`, and `http://127.0.0.1:8000/docs` lists them with their responses. The public feed is `GET /api/v1/articles?limit=30&offset=0`, newest first. Every error looks like `{"error": {"code": "...", "message": "..."}}`. If a required setting is missing, the API refuses to start and names it.
+   `/health` returns 503 when the database is unreachable. Versioned routes live under `/api/v1`, and `http://127.0.0.1:8000/docs` lists them with their responses. The public feed is `GET /api/v1/articles?limit=30&offset=0`, newest first. `GET /api/v1/stories` is the same news with each story once, and `GET /api/v1/stories/top` lists what most publishers cover; the site uses these two. Every error looks like `{"error": {"code": "...", "message": "..."}}`. If a required setting is missing, the API refuses to start and names it.
 
    The admin routes are under `/api/v1/admin`. All of them except `login` need the session cookie that signing in sets, which lasts 12 hours, and every `POST` needs an `Origin` header listed in `ALLOWED_ORIGINS`. Changing `SESSION_SECRET` signs everyone out. After 10 failed sign-ins for one email, that email has to wait up to 15 minutes; the count is kept in the API's memory, so run a single API process.
 
@@ -96,7 +96,7 @@ You need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. 
    ORDER BY l.attempted_at DESC LIMIT 20;
    ```
 
-   **Sample articles.** To look at the site without contacting any publisher, don't start ingestion. This adds 76 invented articles without fetching anything, and `--clear` removes them again:
+   **Sample articles.** To look at the site without contacting any publisher, don't start ingestion. This adds 77 invented articles without fetching anything, and `--clear` removes them again:
 
    ```bash
    ../../.venv/bin/python -m spandanam_ingestion.sample_articles

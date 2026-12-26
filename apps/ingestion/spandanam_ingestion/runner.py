@@ -30,6 +30,7 @@ from spandanam_ingestion.normalizer import normalize_entry
 from spandanam_ingestion.parser import parse_feed
 from spandanam_ingestion.run_lock import RunLock
 from spandanam_ingestion.sources import SourceConfig, load_sources
+from spandanam_ingestion.story_grouping import group_recent
 
 logger = logging.getLogger("spandanam.ingestion")
 
@@ -80,6 +81,8 @@ class _ActiveRun:
         try:
             logger.info("Run started", extra={"run_id": self.id})
             status = self._process_sources(stop)
+            if status is not RunStatus.ABORTED:
+                self._group_stories()
         except (KeyboardInterrupt, SystemExit):
             status = RunStatus.ABORTED
             raise
@@ -100,6 +103,16 @@ class _ActiveRun:
         if not failed:
             return RunStatus.SUCCEEDED
         return RunStatus.FAILED if failed == len(enabled) else RunStatus.PARTIAL
+
+    def _group_stories(self) -> None:
+        """The articles are already saved, so a failure here only leaves them grouped as before."""
+        extra = {"run_id": self.id}
+        try:
+            with get_sessionmaker().begin() as session:
+                stories = group_recent(session, utcnow())
+            logger.info("Recent stories with several publishers: %d", stories, extra=extra)
+        except Exception:
+            logger.exception("Could not group the articles into stories", extra=extra)
 
     def _process_source(self, source: SourceConfig) -> bool:
         """Ingest one source. Whatever goes wrong is recorded against it; the run carries on.
