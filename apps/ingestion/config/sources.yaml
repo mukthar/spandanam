@@ -5,66 +5,66 @@
 # Never put credentials here. How each feed was checked, and what its publisher's terms say,
 # is in documentation/rss-sources.md.
 #
-# NOT APPROVED: Mukthar decided on 2026-12-25 to keep every source disabled until its publisher
-# agrees (SP-011). Enable a source only once that permission is recorded in the notes.
+# PRIVATE USE ONLY: Mukthar switched these on on 2026-12-26 for their own use (SP-011). No publisher
+# has given permission. Before anyone else can open the site, get permission or switch them off.
 sources:
   - id: kerala_kaumudi
     name: കേരള കൗമുദി
     feed_url: https://keralakaumudi.com/rss/topstories
     website_url: https://keralakaumudi.com
     language: ml
-    enabled: false
+    enabled: true
   - id: madhyamam
     name: മാധ്യമം
     feed_url: https://www.madhyamam.com/feeds.xml
     website_url: https://www.madhyamam.com
     language: ml
-    enabled: false
+    enabled: true
   - id: janmabhumi
     name: ജന്മഭൂമി
     feed_url: https://janmabhumi.in/feed/
     website_url: https://janmabhumi.in
     language: ml
-    enabled: false
+    enabled: true
   - id: siraj
     name: സിറാജ്
     feed_url: https://www.sirajlive.com/feed
     website_url: https://www.sirajlive.com
     language: ml
-    enabled: false
+    enabled: true
   - id: asianet_news
     name: ഏഷ്യാനെറ്റ് ന്യൂസ്
     feed_url: https://www.asianetnews.com/rss
     website_url: https://www.asianetnews.com
     language: ml
-    enabled: false
+    enabled: true
   - id: mediaone
     name: മീഡിയവൺ
     feed_url: https://www.mediaoneonline.com/feeds.xml
     website_url: https://www.mediaoneonline.com
     language: ml
-    enabled: false
+    enabled: true
   - id: twentyfour_news
     name: ട്വന്റിഫോർ ന്യൂസ്
     feed_url: https://www.twentyfournews.com/feed
     website_url: https://www.twentyfournews.com
     language: ml
-    enabled: false
+    enabled: true
   - id: reporter_live
     name: റിപ്പോർട്ടർ ലൈവ്
     feed_url: https://www.reporterlive.com/feed
     website_url: https://www.reporterlive.com
     language: ml
-    enabled: false
+    enabled: true
   - id: oneindia_malayalam
     name: വൺഇന്ത്യ മലയാളം
     feed_url: https://malayalam.oneindia.com/rss/feeds/malayalam-news-fb.xml
     website_url: https://malayalam.oneindia.com
     language: ml
-    enabled: false
+    enabled: true
   - id: doolnews
     name: ഡൂൾന്യൂസ്
     feed_url: https://www.doolnews.com/feed
     website_url: https://www.doolnews.com
     language: ml
-    enabled: false
+    enabled: true

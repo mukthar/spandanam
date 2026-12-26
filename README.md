@@ -86,7 +86,7 @@ You need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. 
    ../../.venv/bin/python -m spandanam_ingestion.healthcheck     # can it reach the database?
    ```
 
-   Publishers are listed in [`apps/ingestion/config/sources.yaml`](apps/ingestion/config/sources.yaml); restart ingestion after changing it. Feeds that are `enabled: false` are listed but not polled. [`documentation/rss-sources.md`](documentation/rss-sources.md) records how each feed was checked and what its publisher's terms say.
+   Publishers are listed in [`apps/ingestion/config/sources.yaml`](apps/ingestion/config/sources.yaml); restart ingestion after changing it. Feeds that are `enabled: false` are listed but not polled. The ten feeds are switched on for private use only: no publisher has given permission for a public site. [`documentation/rss-sources.md`](documentation/rss-sources.md) records how each feed was checked and what its publisher's terms say.
 
    Only one run happens at a time, even across processes. Every run is a row in `ingestion_runs`, and every source's outcome is a row in `ingestion_source_logs`:
 
@@ -96,7 +96,7 @@ You need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. 
    ORDER BY l.attempted_at DESC LIMIT 20;
    ```
 
-   **Sample articles.** All publisher feeds are switched off until their publishers agree, so a new database has nothing to show. This adds 76 invented articles without fetching anything, and `--clear` removes them again:
+   **Sample articles.** To look at the site without contacting any publisher, don't start ingestion. This adds 76 invented articles without fetching anything, and `--clear` removes them again:
 
    ```bash
    ../../.venv/bin/python -m spandanam_ingestion.sample_articles

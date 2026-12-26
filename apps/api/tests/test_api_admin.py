@@ -393,9 +393,8 @@ def test_refresh_respects_a_run_in_another_process(admin, monkeypatch):
     assert r.status_code == 409 and r.json()["active_run_id"] is None
 
 
-def test_refresh_contacts_no_publisher_while_the_real_sources_are_off(admin, monkeypatch):
+def test_refresh_contacts_no_publisher_that_is_switched_off(admin, monkeypatch):
     fetched = []
-    monkeypatch.setattr(admin_ingestion, "start_background_run", functools.partial(
-        runner.start_background_run, fetch=lambda url, validators=None: fetched.append(url)))
+    use(monkeypatch, [source("off", enabled=False)], lambda url, validators=None: fetched.append(url))
     run = wait_for_run(admin, admin.post(f"{ADMIN}/ingestion/refresh").json()["run_id"])
     assert (fetched, run["status"], run["articles_found"]) == ([], "succeeded", 0)

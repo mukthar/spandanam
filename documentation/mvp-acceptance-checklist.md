@@ -2,7 +2,7 @@
 
 Checked on 26 December 2026 against the PRD's release criteria (section 11) and the TDD's definition of done (section 18), for SP-049.
 
-**Result: not ready to release.** The software passes everything that can be tested without real publishers. Two blockers remain, and both wait for the publishers' permission.
+**Result: not ready to release.** The software passes everything that can be tested without real publishers. Two blockers remain. The first one only matters before other people can open the site: Mukthar switched the ten feeds on for private use on 26 December 2026.
 
 "Test feeds" below are invented feeds served from the same computer. No publisher was contacted.
 
@@ -10,14 +10,14 @@ Checked on 26 December 2026 against the PRD's release criteria (section 11) and 
 
 | # | Blocker | What clears it |
 | --- | --- | --- |
-| 1 | No publisher has given permission, so all ten sources are switched off (SP-011). Two of the three publisher terms that were found restrict reuse to personal, non-commercial use, and the third forbids reproduction and inline linking | Permission from each publisher, recorded in [RSS sources](rss-sources.md), or a replacement source |
-| 2 | None of the ten real feeds has been read by SPANDANAM itself. They were only looked at with a web reader | After permission, run `python -m spandanam_ingestion.check_sources` from a normal connection, switch the sources on, and watch at least two scheduled runs |
+| 1 | No publisher has given permission. The ten sources are switched on for Mukthar's private use only, which is not a basis for a public site. All seven publisher terms that were found restrict reuse | Before going public: permission from each publisher, recorded in [RSS sources](rss-sources.md), or a replacement source |
+| 2 | None of the ten real feeds has been read by SPANDANAM itself. They were only looked at with a web reader | Run `python -m spandanam_ingestion.check_sources` from a normal connection, then watch at least two scheduled runs |
 
 ## PRD release criteria
 
 | Criterion | Result | Evidence |
 | --- | --- | --- |
-| 10 configured feeds can be processed | **Blocked** | Ten sources are configured, and the scheduler processed ten test feeds in one run. The real ten are blockers 1 and 2 |
+| 10 configured feeds can be processed | **Blocked** | Ten sources are configured, and the scheduler processed ten test feeds in one run. The real ten are blocker 2 |
 | Enabled feeds are checked every 15 minutes | Passed with test feeds; **blocked** for real feeds | `test_ingestion_scheduler.py`. The real scheduler was also watched: it polled ten test feeds at 04:06:13 and again at 04:21:13 UTC, stored 25 articles the first time and added no repeats the second time |
 | New articles are saved and duplicate URLs from the same source are skipped | Passed | `test_ingestion_runner.py`, `test_pipeline.py` |
 | The feed is unified and latest-first | Passed | `test_api_articles.py`, `test_pipeline.py` |
