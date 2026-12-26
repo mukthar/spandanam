@@ -6,7 +6,9 @@ address that was checked, so a DNS answer that changes in between can't redirect
 import asyncio
 import re
 import socket
+import ssl
 from dataclasses import dataclass
+from functools import lru_cache
 from importlib.metadata import version
 
 import httpx
@@ -46,24 +48,46 @@ def user_agent() -> str:
     return f"SPANDANAM/{version('spandanam-ingestion')} (RSS reader{'; ' + contact if contact else ''})"
 
 
+@lru_cache
+def _tls_context() -> ssl.SSLContext:
+    """The operating system's trusted certificates, loaded once per process.
+
+    Left alone, httpx loads its own certificate file for every client. On one Windows PC that took
+    about 55 seconds, used up the whole deadline and made every feed look like it had timed out.
+    """
+    return ssl.create_default_context()
+
+
 def fetch_feed(url: str, validators: Validators | None = None, *,
                transport: httpx.AsyncBaseTransport | None = None) -> FetchResult:
     """Fetch a feed or raise FetchError. `transport` lets tests mock HTTP."""
-    return asyncio.run(_fetch_with_deadline(url, validators or Validators(), transport))
+    context = _tls_context()  # before the deadline starts: loading it is not the publisher's delay
+    return asyncio.run(_fetch_with_deadline(url, validators or Validators(), transport, context))
 
 
 async def _fetch_with_deadline(url: str, validators: Validators,
-                               transport: httpx.AsyncBaseTransport | None) -> FetchResult:
+                               transport: httpx.AsyncBaseTransport | None,
+                               context: ssl.SSLContext) -> FetchResult:
     try:
         async with asyncio.timeout(TOTAL_TIMEOUT_SECONDS):
             # trust_env=False: a proxy would resolve names itself, bypassing the address check.
-            async with httpx.AsyncClient(timeout=TIMEOUT, transport=transport, trust_env=False,
-                                         follow_redirects=False) as client:
+            async with httpx.AsyncClient(timeout=TIMEOUT, transport=transport, verify=context,
+                                         trust_env=False, follow_redirects=False) as client:
                 return await _fetch(client, url, validators)
     except (TimeoutError, httpx.TimeoutException):
         raise FetchError("Timed out") from None
     except httpx.HTTPError as exc:
+        if _is_certificate_error(exc):
+            raise FetchError("The server's certificate could not be verified") from None
         raise FetchError(f"Connection failed ({type(exc).__name__})") from None
+
+
+def _is_certificate_error(exc: BaseException | None) -> bool:
+    while exc is not None:
+        if isinstance(exc, ssl.SSLCertVerificationError):
+            return True
+        exc = exc.__cause__ or exc.__context__
+    return False
 
 
 async def _fetch(client: httpx.AsyncClient, start_url: str, validators: Validators) -> FetchResult:
