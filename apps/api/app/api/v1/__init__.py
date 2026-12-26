@@ -1,7 +1,7 @@
 """Version 1 routes, mounted under /api/v1."""
 from fastapi import APIRouter, Depends
 
-from app.api.v1 import admin_auth, admin_dashboard, admin_ingestion, admin_sources, public_articles
+from app.api.v1 import admin_auth, admin_dashboard, admin_ingestion, admin_sources, public_articles, public_stories
 from app.core.security import require_same_origin
 from app.schemas.errors import ADMIN_ERRORS, COMMON_ERRORS
 
@@ -16,4 +16,5 @@ admin.include_router(protected)
 
 router = APIRouter(responses=COMMON_ERRORS)
 router.include_router(public_articles.router)
+router.include_router(public_stories.router)
 router.include_router(admin)

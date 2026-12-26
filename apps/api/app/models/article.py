@@ -20,6 +20,9 @@ class Article(Base):
     language: Mapped[str | None] = mapped_column(String(10))
     published_at: Mapped[datetime | None] = mapped_column(TimestampTZ)
     collected_at: Mapped[datetime] = mapped_column(TimestampTZ)
+    # Articles about the same story share this value. Null: no other publisher has the story.
+    # Not a foreign key, because it only labels a group; ingestion works it out again on every run.
+    story_id: Mapped[uuid.UUID | None] = mapped_column()
     created_at: Mapped[datetime] = mapped_column(TimestampTZ, default=utcnow)
 
     source: Mapped[NewsSource] = relationship()
@@ -30,4 +33,5 @@ class Article(Base):
         Index("ix_articles_published_at", published_at.desc()),
         Index("ix_articles_source_id", "source_id"),
         Index("ix_articles_collected_at", collected_at.desc()),
+        Index("ix_articles_story_id", "story_id"),
     )
