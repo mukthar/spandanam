@@ -36,9 +36,6 @@ class DatabaseSettings(BaseSettings):
 class Settings(DatabaseSettings):
     app_env: str = Field(default="development", alias="APP_ENV")
     session_secret: SecretStr = Field(alias="SESSION_SECRET", min_length=32)
-    # Used by the admin bootstrap in M4; optional until then.
-    admin_bootstrap_email: str | None = Field(default=None, alias="ADMIN_BOOTSTRAP_EMAIL")
-    admin_bootstrap_password: SecretStr | None = Field(default=None, alias="ADMIN_BOOTSTRAP_PASSWORD")
     allowed_origins: str = Field(default="http://localhost:3000", alias="ALLOWED_ORIGINS")
 
     @field_validator("session_secret")
@@ -51,6 +48,13 @@ class Settings(DatabaseSettings):
     @property
     def allowed_origin_list(self) -> list[str]:
         return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
+
+
+class BootstrapSettings(DatabaseSettings):
+    """For `python -m app.bootstrap_admin` only, so the running API never holds this password."""
+
+    email: str = Field(default="", alias="ADMIN_BOOTSTRAP_EMAIL")
+    password: SecretStr = Field(default=SecretStr(""), alias="ADMIN_BOOTSTRAP_PASSWORD")
 
 
 class IngestionSettings(DatabaseSettings):
@@ -95,6 +99,11 @@ def get_settings() -> Settings:
 @lru_cache
 def get_database_settings() -> DatabaseSettings:
     return _load(DatabaseSettings)
+
+
+@lru_cache
+def get_bootstrap_settings() -> BootstrapSettings:
+    return _load(BootstrapSettings)
 
 
 @lru_cache

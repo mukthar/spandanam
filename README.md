@@ -47,10 +47,19 @@ You need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. 
    ```bash
    cd apps/api
    ../../.venv/bin/alembic upgrade head
-   ../../.venv/bin/alembic current      # prints the revision, e.g. "0002 (head)"
+   ../../.venv/bin/alembic current      # prints the revision, e.g. "0003 (head)"
    ```
 
    `alembic current` showing `(head)` means the database is up to date. `alembic history` lists every revision. Add a migration with `alembic revision --autogenerate -m "describe the change"` after changing models in `apps/api/app/models/`, and review the generated file before committing it.
+
+   **First administrator.** Create the account for the admin area once, from `apps/api`. The command asks for an email and a password of at least 12 characters, and stores only the password's Argon2id hash:
+
+   ```bash
+   ../../.venv/bin/python -m app.bootstrap_admin
+   ../../.venv/bin/python -m app.bootstrap_admin --reset-password   # if it is ever forgotten
+   ```
+
+   To run it without questions, set `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD` for that one command. A second first administrator is refused.
 
 5. **API** (from `apps/api`):
 
@@ -60,6 +69,8 @@ You need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. 
    ```
 
    `/health` returns 503 when the database is unreachable. Versioned routes live under `/api/v1`, and `http://127.0.0.1:8000/docs` lists them with their responses. The public feed is `GET /api/v1/articles?limit=30&offset=0`, newest first. Every error looks like `{"error": {"code": "...", "message": "..."}}`. If a required setting is missing, the API refuses to start and names it.
+
+   The admin routes are under `/api/v1/admin`. All of them except `login` need the session cookie that signing in sets, which lasts 12 hours, and every `POST` needs an `Origin` header listed in `ALLOWED_ORIGINS`. Changing `SESSION_SECRET` signs everyone out. After 10 failed sign-ins for one email, that email has to wait up to 15 minutes; the count is kept in the API's memory, so run a single API process.
 
 6. **Ingestion** (from `apps/ingestion`). The scheduler polls every enabled source at startup and then every 15 minutes, until you press Ctrl+C:
 
@@ -101,7 +112,9 @@ You need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. 
 
    `npm run build` then `npm start` serves the production build. `npm test` runs the component tests.
 
-   The web app looks for the API at `http://127.0.0.1:8000`. To use another address, set `NEXT_PUBLIC_API_BASE_URL` in `apps/web/.env.local` before building, and add the web app's own address to the API's `ALLOWED_ORIGINS`. Open the site as `localhost`, not `127.0.0.1`, or the browser blocks "load more".
+   The admin area is at `http://localhost:3000/admin`: article totals, the state of each source, recent runs and errors, and a "Refresh now" button that starts a run straight away. The refresh fetches only the sources enabled in `sources.yaml`.
+
+   The web app looks for the API at `http://127.0.0.1:8000`. To use another address, set `NEXT_PUBLIC_API_BASE_URL` in `apps/web/.env.local` before building, and add the web app's own address to the API's `ALLOWED_ORIGINS`. Open the site as `localhost`, not `127.0.0.1`, or the browser blocks "load more" and admin sign-in is refused.
 
 ## Checks
 

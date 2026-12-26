@@ -1,10 +1,9 @@
 import type { ArticlePage } from "@spandanam/shared-types/articles";
 
+import { API_BASE_URL } from "@/lib/api-base";
+
 export const PAGE_SIZE = 30;
 const TIMEOUT_MS = 10_000;
-
-// Next.js puts NEXT_PUBLIC_ values into the browser bundle at build time.
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
 
 /** One page of the public feed. Used by the server for the first page and by the browser after that. */
 export async function fetchArticles(offset: number): Promise<ArticlePage> {
