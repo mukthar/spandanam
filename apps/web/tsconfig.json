@@ -19,7 +19,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@spandanam/shared-types/*": ["../../packages/shared-types/*"]
     }
   },
   "include": [

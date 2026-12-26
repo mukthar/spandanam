@@ -15,4 +15,4 @@ def test_health_reports_database():
 def test_unknown_route_uses_error_envelope():
     r = client.get(f"{API_PREFIX}/does-not-exist")
     assert r.status_code == 404
-    assert r.json()["error"]["code"] == "http_error"
+    assert r.json()["error"]["code"] == "not_found"
