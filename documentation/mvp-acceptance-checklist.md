@@ -2,7 +2,7 @@
 
 Checked on 26 December 2026 against the PRD's release criteria (section 11) and the TDD's definition of done (section 18), for SP-049.
 
-**Result: not ready to release.** The software passes everything that can be tested without real publishers. Two blockers remain. The first one only matters before other people can open the site: Mukthar switched the ten feeds on for private use on 26 December 2026.
+**Result: not ready to release.** The software passes everything that can be tested without real publishers. Two blockers remain. The first one only matters before other people can open the site: Mukthar switched the feeds on for private use on 26 December 2026.
 
 "Test feeds" below are invented feeds served from the same computer. No publisher was contacted.
 
@@ -10,8 +10,8 @@ Checked on 26 December 2026 against the PRD's release criteria (section 11) and 
 
 | # | Blocker | What clears it |
 | --- | --- | --- |
-| 1 | No publisher has given permission. The ten sources are switched on for Mukthar's private use only, which is not a basis for a public site. All seven publisher terms that were found restrict reuse | Before going public: permission from each publisher, recorded in [RSS sources](rss-sources.md), or a replacement source |
-| 2 | None of the ten real feeds has been read by SPANDANAM itself. They were only looked at with a web reader | Run `python -m spandanam_ingestion.check_sources` from a normal connection, then watch at least two scheduled runs |
+| 1 | No publisher has given permission. The sources are switched on for Mukthar's private use only, which is not a basis for a public site. All seven publisher terms that were found restrict reuse | Before going public: permission from each publisher, recorded in [RSS sources](rss-sources.md), or a replacement source |
+| 2 | Only eight real feeds work. SPANDANAM read them on Mukthar's PC on 26 December 2026; Madhyamam and Oneindia refuse automated readers and are switched off | Two replacement feeds that pass `python -m spandanam_ingestion.check_sources`, then at least two scheduled runs with the real feeds |
 
 ## PRD release criteria
 

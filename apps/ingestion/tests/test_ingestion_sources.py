@@ -14,9 +14,10 @@ def load(tmp_path, text):
     return load_sources(path)
 
 
-def test_shipped_file_is_valid_and_has_ten_sources_switched_on():
+def test_shipped_file_is_valid_and_leaves_out_publishers_that_refuse_automated_readers():
     sources = load_sources()
-    assert len(sources) == 10 and all(source.enabled for source in sources)
+    assert {s.id for s in sources if not s.enabled} == {"madhyamam", "oneindia_malayalam"}
+    assert sum(s.enabled for s in sources) >= 8
     assert "മാധ്യമം" in [s.name for s in sources]
 
 

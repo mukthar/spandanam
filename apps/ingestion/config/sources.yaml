@@ -19,7 +19,7 @@ sources:
     feed_url: https://www.madhyamam.com/feeds.xml
     website_url: https://www.madhyamam.com
     language: ml
-    enabled: true
+    enabled: false  # turns automated readers away; see the notes
   - id: janmabhumi
     name: ജന്മഭൂമി
     feed_url: https://janmabhumi.in/feed/
@@ -61,7 +61,7 @@ sources:
     feed_url: https://malayalam.oneindia.com/rss/feeds/malayalam-news-fb.xml
     website_url: https://malayalam.oneindia.com
     language: ml
-    enabled: true
+    enabled: false  # turns automated readers away; see the notes
   - id: doolnews
     name: ഡൂൾന്യൂസ്
     feed_url: https://www.doolnews.com/feed

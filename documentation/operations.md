@@ -38,7 +38,7 @@ All settings are in `.env` in the repository root, and `.env.example` explains e
 
 The list is [`apps/ingestion/config/sources.yaml`](../apps/ingestion/config/sources.yaml).
 
-**All ten sources are switched on for private use only.** No publisher has given permission, so before anyone else can open the site, get permission or switch the sources off. [RSS sources](rss-sources.md) has the publishers' terms.
+**Sources are switched on for private use only.** No publisher has given permission, so before anyone else can open the site, get permission or switch the sources off. [RSS sources](rss-sources.md) has the publishers' terms.
 
 To switch one off, set `enabled: false` and restart ingestion. Its articles stay in the feed. To switch one on:
 
@@ -48,7 +48,7 @@ To switch one off, set `enabled: false` and restart ingestion. Its articles stay
 
 Never change a source's `id`, because its articles belong to that id. A mistake in the file stops ingestion at startup, with a message that lists every problem and the source it is in.
 
-`python -m spandanam_ingestion.check_sources` tries every feed in the list once without saving anything. It also contacts sources that are switched off.
+`python -m spandanam_ingestion.check_sources` tries every feed in the list once without saving anything. It also contacts sources that are switched off, so Madhyamam and Oneindia are expected to fail.
 
 ## When a feed fails
 
