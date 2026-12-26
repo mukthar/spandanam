@@ -38,18 +38,17 @@ All settings are in `.env` in the repository root, and `.env.example` explains e
 
 The list is [`apps/ingestion/config/sources.yaml`](../apps/ingestion/config/sources.yaml).
 
-**Every source is switched off until its publisher gives permission.** To switch one on:
+**All ten sources are switched on for private use only.** No publisher has given permission, so before anyone else can open the site, get permission or switch the sources off. [RSS sources](rss-sources.md) has the publishers' terms.
 
-1. Record the permission in [RSS sources](rss-sources.md).
-2. Set `enabled: true` for that source.
-3. Restart ingestion, which reads the list only when it starts. The API reads it afresh every time.
-4. In the admin area, select "Refresh now" and check that the source has a time under "Last success".
+To switch one off, set `enabled: false` and restart ingestion. Its articles stay in the feed. To switch one on:
 
-To switch one off, set `enabled: false` and restart ingestion. Its articles stay in the feed.
+1. Set `enabled: true` for that source.
+2. Restart ingestion, which reads the list only when it starts. The API reads it afresh every time.
+3. In the admin area, select "Refresh now" and check that the source has a time under "Last success".
 
 Never change a source's `id`, because its articles belong to that id. A mistake in the file stops ingestion at startup, with a message that lists every problem and the source it is in.
 
-`python -m spandanam_ingestion.check_sources` tries every feed in the list without saving anything. It also contacts sources that are switched off, so don't run it before the publishers have agreed.
+`python -m spandanam_ingestion.check_sources` tries every feed in the list once without saving anything. It also contacts sources that are switched off.
 
 ## When a feed fails
 
@@ -114,7 +113,7 @@ The log ends with `Run failed`, and "Recent errors" in the admin area shows `Cou
 | `still the .env.example placeholder` | Set `SESSION_SECRET` to a random value, as in step 1 of the setup |
 | `/health` answers 503, or `database unreachable` | The database is not running, or `DATABASE_URL` is wrong. Test it from `apps/ingestion` with `../../.venv/bin/python -m spandanam_ingestion.healthcheck` |
 | `relation "…" does not exist` in a log | Migrations are missing: run `alembic upgrade head` from `apps/api` |
-| The site says no news is available | Normal while every source is off. The README shows how to add sample articles |
+| The site says no news is available | Ingestion has not run yet, or every source failed or is off. Check the admin area. The README shows how to add sample articles |
 | The site shows an error instead of news | The API is not running, or the web app was built with another API address |
 | "Load more" fails, or signing in "isn't allowed from this web address" | Open the site as `http://localhost:3000`, or add the address you use to `ALLOWED_ORIGINS` and restart the API |
 | "Too many attempts" at sign-in | Wait 15 minutes, or restart the API |

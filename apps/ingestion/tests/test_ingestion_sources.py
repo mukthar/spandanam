@@ -14,9 +14,9 @@ def load(tmp_path, text):
     return load_sources(path)
 
 
-def test_shipped_file_is_valid_and_lists_ten_sources():
+def test_shipped_file_is_valid_and_has_ten_sources_switched_on():
     sources = load_sources()
-    assert len(sources) == 10
+    assert len(sources) == 10 and all(source.enabled for source in sources)
     assert "മാധ്യമം" in [s.name for s in sources]
 
 

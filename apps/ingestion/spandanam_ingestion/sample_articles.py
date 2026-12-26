@@ -1,4 +1,4 @@
-"""Invented articles for looking at the feed while the real publishers are switched off.
+"""Invented articles for looking at the feed without contacting any real publisher.
 
     python -m spandanam_ingestion.sample_articles            # add them; safe to repeat
     python -m spandanam_ingestion.sample_articles --clear    # remove them again
