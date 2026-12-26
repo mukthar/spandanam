@@ -68,8 +68,8 @@ These are gaps in the evidence, not known faults.
 
 - **Firefox, Safari, Edge, and real Android and iPhone devices.** The PRD asks for all of them; only Chromium was available. Open the feed once in each before a public release.
 - **Docker Compose.** Neither the cloud session nor Mukthar's PC has Docker. Both used a PostgreSQL installed directly.
-- **The backup commands** in the operations guide.
-- **The guide's own Windows commands.** SPANDANAM runs on Mukthar's Windows PC, but was set up there with separate instructions: `pip` instead of `uv`, PostgreSQL's Windows installer instead of Docker, and Node.js 26 instead of 22. The guide's PowerShell example for practising a failure was not run.
+- **`start.cmd`, and the guide's backup, restore and start-over commands, on Windows.** They were added after this acceptance. The script behind `start.cmd` is tested on Linux by `test_start_site.py`. The database commands were run on Linux with PowerShell 7 and PostgreSQL 16, and a restored copy matched the original.
+- **The guide's PowerShell example for practising a failure.**
 - **Long use.** Only two runs with the real feeds have been seen.
 
 ## Decisions before a public release

@@ -1,38 +1,93 @@
 # Operations guide
 
-How to run SPANDANAM on your own computer, change its sources and find out why a feed failed. Do the [local setup in the README](../README.md#local-setup) first. Nothing here covers hosting: deployment needs separate approval (SP-050).
+How to run SPANDANAM on a Windows PC, change its sources, back it up and find out why a feed failed. Nothing here covers hosting: deployment needs separate approval (SP-050).
 
-Commands are written for Linux, macOS and WSL. In Windows PowerShell, write `..\..\.venv\Scripts\` instead of `../../.venv/bin/`; everything else is the same.
+It assumes PostgreSQL and Python installed directly on Windows, without Docker, and the repository in `C:\dev\spandanam`. Commands are for PowerShell, and run from that folder unless a step says otherwise. For Linux, macOS or Docker, use the [README](../README.md#local-setup) instead.
+
+## Set up
+
+Do this once. You need [Git](https://git-scm.com/download/win), [Python](https://www.python.org/downloads/windows/) 3.12 or later, [Node.js](https://nodejs.org) 22 or later and [PostgreSQL](https://www.postgresql.org/download/windows/) 16. The PostgreSQL installer asks you to choose a password for its `postgres` account. Keep it, because step 2, restoring a backup and starting over all need it.
+
+1. **Install the app** and write a `.env` file with a random secret:
+
+   ```powershell
+   git clone https://github.com/mukthar/spandanam C:\dev\spandanam
+   cd C:\dev\spandanam
+   python -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -e apps/api
+   .\.venv\Scripts\python.exe -m pip install -e apps/ingestion
+   if (!(Test-Path .env)) { Copy-Item .env.example .env }
+   .\.venv\Scripts\python.exe -c "import secrets,pathlib; p=pathlib.Path('.env'); p.write_text(p.read_text().replace('change-me-to-a-long-random-string', secrets.token_urlsafe(48)))"
+   ```
+
+2. **Create the database.** This asks for the `postgres` password, and shows nothing while you type it:
+
+   ```powershell
+   $pg = (Get-ChildItem 'C:\Program Files\PostgreSQL\*\bin' | Select-Object -Last 1).FullName
+   & "$pg\psql.exe" -h 127.0.0.1 -U postgres -c "CREATE ROLE spandanam LOGIN PASSWORD 'spandanam'" -c "CREATE DATABASE spandanam OWNER spandanam ENCODING 'UTF8' TEMPLATE template0"
+   ```
+
+3. **Create the tables:**
+
+   ```powershell
+   cd C:\dev\spandanam\apps\api
+   ..\..\.venv\Scripts\alembic.exe upgrade head
+   ```
+
+4. **Create your admin sign-in.** In the same folder, this asks for an email and a new password of at least 12 characters:
+
+   ```powershell
+   ..\..\.venv\Scripts\python.exe -m app.bootstrap_admin
+   ```
 
 ## Start and stop
 
-Start the database first, then each program in its own terminal.
+Double-click `start.cmd` in `C:\dev\spandanam`, or run it from PowerShell:
 
-| What | Folder | Command | Working when |
-| --- | --- | --- | --- |
-| Database | repository root | `docker compose -f infrastructure/docker-compose.yml up -d` | `docker compose -f infrastructure/docker-compose.yml ps` says `healthy` |
-| API | `apps/api` | `../../.venv/bin/uvicorn app.main:app --port 8000` | <http://127.0.0.1:8000/health> shows `"status":"ok"` |
-| Ingestion | `apps/ingestion` | `../../.venv/bin/python -m spandanam_ingestion.scheduler` | its log says `Polling … sources every 15 minutes` |
-| Web | `apps/web` | `npm run build`, then `npm start` | <http://localhost:3000> shows the feed |
-
-Ctrl+C stops a program. Ingestion finishes the source it is working on first. `docker compose -f infrastructure/docker-compose.yml stop` stops the database and keeps its data.
-
-The site keeps working while ingestion is stopped; it just gets no new articles.
-
-**After pulling new code**, stop the programs, then run this from the repository root before you start them again:
-
-```bash
-uv pip install --python .venv/bin/python -e "apps/api[test]"
-uv pip install --python .venv/bin/python -e "apps/ingestion[test]"
-cd apps/api && ../../.venv/bin/alembic upgrade head
-cd ../web && npm install && npm run build
+```powershell
+cd C:\dev\spandanam
+.\start.cmd
 ```
+
+It opens one window that runs the API, the news collector and the website. The first start, and the first after an update, takes a few minutes because it builds the website. When the window says `The site is running`, open <http://localhost:3000> for the news and <http://localhost:3000/admin> to sign in.
+
+- **To stop,** press Ctrl+C in that window. It can take up to a minute if news is being collected.
+- **Keep the window open** while you use the site. If one part fails, the others stop too, and the window says why.
+- **Only this PC can open the site.** Other devices on your network can't reach it.
+- **The database** is a Windows service that starts with the PC, so there is nothing to start.
+
+News is collected at the start and then every 15 minutes, but only while the site is running and the PC is awake.
+
+### Update to new code
+
+Stop the site, then run:
+
+```powershell
+cd C:\dev\spandanam
+git pull
+.\.venv\Scripts\python.exe -m pip install -e apps/api
+.\.venv\Scripts\python.exe -m pip install -e apps/ingestion
+cd apps\api
+..\..\.venv\Scripts\alembic.exe upgrade head
+cd ..\..
+.\start.cmd
+```
+
+### Run one part by itself
+
+This helps when you are changing the code. Use a separate PowerShell window for each part.
+
+| Part | Folder | Command |
+| --- | --- | --- |
+| API | `apps\api` | `..\..\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000` |
+| Collector | `apps\ingestion` | `..\..\.venv\Scripts\python.exe -m spandanam_ingestion.scheduler` |
+| Website | `apps\web` | `npm.cmd install`, then `npm.cmd run dev` |
 
 ## Settings
 
-All settings are in `.env` in the repository root, and `.env.example` explains each one. Restart a program after changing its settings. One is not in that file because it is rarely needed: `INGESTION_SOURCES_FILE` is the full path of another source list to use instead of `sources.yaml`.
+All settings are in `.env` in the repository root, and `.env.example` explains each one. Restart the site after changing them. One is not in that file because it is rarely needed: `INGESTION_SOURCES_FILE` is the full path of another source list to use instead of `sources.yaml`.
 
-`NEXT_PUBLIC_API_BASE_URL` is different: the web app reads it from `apps/web/.env.local`, and only while building, so run `npm run build` after changing it.
+`NEXT_PUBLIC_API_BASE_URL` is different: the web app reads it from `apps/web/.env.local`, and only while building. `start.cmd` notices a change there and builds again.
 
 ## Sources
 
@@ -40,15 +95,15 @@ The list is [`apps/ingestion/config/sources.yaml`](../apps/ingestion/config/sour
 
 **Sources are switched on for private use only.** No publisher has given permission, so before anyone else can open the site, get permission or switch the sources off. [RSS sources](rss-sources.md) has the publishers' terms.
 
-To switch one off, set `enabled: false` and restart ingestion. Its articles stay in the feed. To switch one on:
+To switch one off, set `enabled: false` and restart the site. Its articles stay in the feed. To switch one on:
 
 1. Set `enabled: true` for that source.
-2. Restart ingestion, which reads the list only when it starts. The API reads it afresh every time.
+2. Restart the site, because the collector reads the list only when it starts.
 3. In the admin area, select "Refresh now" and check that the source has a time under "Last success".
 
-Never change a source's `id`, because its articles belong to that id. A mistake in the file stops ingestion at startup, with a message that lists every problem and the source it is in.
+Never change a source's `id`, because its articles belong to that id. A mistake in the file stops the site at startup, with a message that lists every problem and the source it is in.
 
-`python -m spandanam_ingestion.check_sources` tries every feed in the list once without saving anything. It also contacts sources that are switched off, so Madhyamam and Oneindia are expected to fail.
+From `apps\ingestion`, `..\..\.venv\Scripts\python.exe -m spandanam_ingestion.check_sources` tries every feed in the list once without saving anything. It also contacts sources that are switched off, so Madhyamam and Oneindia are expected to fail.
 
 ## When a feed fails
 
@@ -56,7 +111,7 @@ One failing feed never stops the others, and ingestion tries it again 15 minutes
 
 1. **Open the admin area** at <http://localhost:3000/admin>. "Sources" shows each source's last attempt, last success and latest error. "Recent errors" shows the history. The latest error disappears after the next success.
 2. **Look the error up** in the table below.
-3. **Read the log** in the terminal where ingestion runs, or the API's for a run started with "Refresh now". Each line is JSON. Lines about one source carry its `source_id`, and lines from one run share a `run_id`.
+3. **Read the log** in `logs\collector.log`, or `logs\api.log` for a run started with "Refresh now". Each start begins new files and keeps the ones before as `collector.previous.log` and `api.previous.log`. Each line is JSON. Lines about one source carry its `source_id`, and lines from one run share a `run_id`.
 
 | Error | What it means | What to do |
 | --- | --- | --- |
@@ -90,17 +145,11 @@ sources:
     feed_url: https://feed.invalid/rss
 ```
 
-Then, from `apps/ingestion`, run one pass with it:
-
-```bash
-INGESTION_SOURCES_FILE=/full/path/practice.yaml ../../.venv/bin/python -m spandanam_ingestion.runner
-```
-
-In PowerShell:
+Then run one pass with it from `apps\ingestion`:
 
 ```powershell
 $env:INGESTION_SOURCES_FILE = "C:\full\path\practice.yaml"
-..\..\.venv\Scripts\python -m spandanam_ingestion.runner
+..\..\.venv\Scripts\python.exe -m spandanam_ingestion.runner
 Remove-Item Env:INGESTION_SOURCES_FILE
 ```
 
@@ -111,33 +160,71 @@ The log ends with `Run failed`, and "Recent errors" in the admin area shows `Cou
 | What you see | Cause and fix |
 | --- | --- |
 | `Invalid configuration: … (missing)` | That setting isn't in `.env`, or `.env` isn't in the repository root |
-| `still the .env.example placeholder` | Set `SESSION_SECRET` to a random value, as in step 1 of the setup |
-| `/health` answers 503, or `database unreachable` | The database is not running, or `DATABASE_URL` is wrong. Test it from `apps/ingestion` with `../../.venv/bin/python -m spandanam_ingestion.healthcheck` |
-| `relation "…" does not exist` in a log | Migrations are missing: run `alembic upgrade head` from `apps/api` |
-| The site says no news is available | Ingestion has not run yet, or every source failed or is off. Check the admin area. The README shows how to add sample articles |
+| `still the .env.example placeholder` | Set `SESSION_SECRET` to a random value, as in step 1 of [Set up](#set-up) |
+| `The database can't be reached`, or <http://127.0.0.1:8000/health> answers 503 | PostgreSQL is not running, or `DATABASE_URL` is wrong. Open Services from the Start menu, and start the service whose name begins with `postgresql` |
+| `relation "…" does not exist` in a log | Migrations are missing: from `apps\api`, run `..\..\.venv\Scripts\alembic.exe upgrade head` |
+| The site says no news is available | The collector has not run yet, or every source failed or is off. Check the admin area. The README shows how to add sample articles |
 | The site shows an error instead of news | The API is not running, or the web app was built with another API address |
-| "Load more" fails, or signing in "isn't allowed from this web address" | Open the site as `http://localhost:3000`, or add the address you use to `ALLOWED_ORIGINS` and restart the API |
-| "Too many attempts" at sign-in | Wait 15 minutes, or restart the API |
-| Forgotten admin password | From `apps/api`: `../../.venv/bin/python -m app.bootstrap_admin --reset-password` |
+| "Load more" fails, or signing in "isn't allowed from this web address" | Open the site as `http://localhost:3000`, or add the address you use to `ALLOWED_ORIGINS` and restart the site |
+| "Too many attempts" at sign-in | Wait 15 minutes, or restart the site |
+| Forgotten admin password | From `apps\api`: `..\..\.venv\Scripts\python.exe -m app.bootstrap_admin --reset-password` |
 | "Refresh now" says a refresh was already running | A scheduled run is active. The page follows that run |
 | `Skipped this poll: another run is active` in the log | Normal. A manual refresh was running at that moment |
-| Port 5432, 8000 or 3000 is in use | Another copy is still running. Stop it |
+| `Port 8000 is already in use`, or 3000 | The site is already running in another window. Stop it there with Ctrl+C |
+| `SPANDANAM is not set up yet` | The `.venv` folder is missing. Do step 1 of [Set up](#set-up) |
 
-## Back up and start over
+## Back up, restore and start over
 
-From the repository root, this saves the whole database to `backup.sql`. The file holds the admin account's password hash, so don't commit or share it:
+These commands use PostgreSQL's own tools. They ask for a password: for the `spandanam` account it is the one in `DATABASE_URL`, which is `spandanam` unless you changed it. For `postgres`, it is the one you chose when you installed PostgreSQL.
 
-```bash
-docker compose -f infrastructure/docker-compose.yml exec -T postgres pg_dump -U spandanam -f /tmp/backup.sql spandanam
-docker compose -f infrastructure/docker-compose.yml cp postgres:/tmp/backup.sql backup.sql
+### Back up
+
+This saves the whole database to a dated file. The site can stay on:
+
+```powershell
+$pg = (Get-ChildItem 'C:\Program Files\PostgreSQL\*\bin' | Select-Object -Last 1).FullName
+New-Item -ItemType Directory -Force C:\dev\spandanam-backups | Out-Null
+$backup = "C:\dev\spandanam-backups\spandanam-$(Get-Date -Format yyyy-MM-dd-HHmm).dump"
+& "$pg\pg_dump.exe" -h 127.0.0.1 -U spandanam -d spandanam -Fc -f $backup
+& "$pg\pg_restore.exe" --list $backup | Select-String 'TABLE DATA' | ForEach-Object Line
 ```
 
-To start with an empty database, run the next command. **It permanently deletes every article, the run history and the admin account.** Afterwards, repeat the setup from step 2.
+The last line reads the file back. It should list `articles`, `news_sources`, `admin_users` and a few more tables.
 
-```bash
-docker compose -f infrastructure/docker-compose.yml down -v
+Backups are not automatic. Copy the file to another drive now and then, because this folder is lost if the PC's disk fails. It holds the admin account's password hash, so don't share it or put it in the repository. Back up `.env` separately if you have changed it.
+
+### Restore
+
+Stop the site first. This keeps the current database under the name `spandanam_old`, then loads the backup into a new one. Put your own file's name in the first line:
+
+```powershell
+$backup = "C:\dev\spandanam-backups\spandanam-2026-12-26-2200.dump"
+$pg = (Get-ChildItem 'C:\Program Files\PostgreSQL\*\bin' | Select-Object -Last 1).FullName
+& "$pg\psql.exe" -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE spandanam RENAME TO spandanam_old" -c "CREATE DATABASE spandanam OWNER spandanam ENCODING 'UTF8' TEMPLATE template0"
+& "$pg\pg_restore.exe" -h 127.0.0.1 -U spandanam -d spandanam --exit-on-error $backup
+cd C:\dev\spandanam\apps\api
+..\..\.venv\Scripts\alembic.exe upgrade head
 ```
+
+If the first command fails, stop there; nothing has changed. "Being accessed by other users" means the site is still running.
+
+Start the site and check it. **Then delete the old copy for good:**
+
+```powershell
+& "$pg\psql.exe" -h 127.0.0.1 -U postgres -c "DROP DATABASE spandanam_old"
+```
+
+### Start over
+
+Stop the site, and make a backup if you may want anything back. **This permanently deletes every article, the run history and the admin account:**
+
+```powershell
+$pg = (Get-ChildItem 'C:\Program Files\PostgreSQL\*\bin' | Select-Object -Last 1).FullName
+& "$pg\psql.exe" -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c "DROP DATABASE spandanam" -c "CREATE DATABASE spandanam OWNER spandanam ENCODING 'UTF8' TEMPLATE template0"
+```
+
+Then do steps 3 and 4 of [Set up](#set-up) again.
 
 ## Before you merge a change
 
-Run `bash scripts/check.sh` (Linux or WSL). It needs PostgreSQL and Chrome or Chromium installed. The browser tests use port 8000, so stop your own API first. If Chrome isn't found, set `CHROME_PATH` to its program file.
+Every pull request runs `scripts/check.sh` on GitHub, so you don't need to run it on Windows. To run it yourself, use Linux or WSL with PostgreSQL and Chrome or Chromium installed: `bash scripts/check.sh`. Its tests use ports 8000 and 3000, so stop your own site first. If Chrome isn't found, set `CHROME_PATH` to its program file.
