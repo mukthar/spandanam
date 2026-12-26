@@ -13,12 +13,15 @@ apps/ingestion/    Python ingestion worker; reuses the API's settings, engine an
 packages/          TypeScript types for the API's responses, used by the web app
 infrastructure/    docker-compose.yml for local PostgreSQL
 documentation/     runbooks and notes
+scripts/           check.sh (every check) and start_site.py (runs the whole site, through start.cmd)
 tests/             acceptance and repository tests, plus fake test settings
 ```
 
 ## Local setup
 
-You need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. Commands run from the repository root unless a step says otherwise. On Windows, use PowerShell and replace `.venv/bin/` with `.venv\Scripts\`.
+**On a Windows PC without Docker,** follow the [operations guide](documentation/operations.md#set-up) instead. Its `start.cmd` runs the API, ingestion and the website together.
+
+For these steps you need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. Commands run from the repository root unless a step says otherwise.
 
 1. **Configuration.** Copy `.env.example` to `.env` and set a random `SESSION_SECRET` (at least 32 characters). `.env` is git-ignored; never commit it. The API, ingestion and Alembic all read it from the repository root.
 
@@ -110,13 +113,13 @@ You need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. 
    npm run dev          # http://localhost:3000
    ```
 
-   `npm run build` then `npm start` serves the production build. `npm test` runs the component tests.
+   `npm run build` then `npm start` serves the production build. Both listen on this computer only. `npm test` runs the component tests.
 
    The admin area is at `http://localhost:3000/admin`: article totals, the state of each source, recent runs and errors, and a "Refresh now" button that starts a run straight away. The refresh fetches only the sources enabled in `sources.yaml`.
 
    The web app looks for the API at `http://127.0.0.1:8000`. To use another address, set `NEXT_PUBLIC_API_BASE_URL` in `apps/web/.env.local` before building, and add the web app's own address to the API's `ALLOWED_ORIGINS`. Open the site as `localhost`, not `127.0.0.1`, or the browser blocks "load more" and admin sign-in is refused.
 
-Running it day to day, changing sources and finding out why a feed failed are in the [operations guide](documentation/operations.md). What still blocks the release is in the [MVP acceptance checklist](documentation/mvp-acceptance-checklist.md).
+Running it day to day on Windows, backing it up, changing sources and finding out why a feed failed are in the [operations guide](documentation/operations.md). What still blocks the release is in the [MVP acceptance checklist](documentation/mvp-acceptance-checklist.md).
 
 ## Checks
 
@@ -124,4 +127,4 @@ Running it day to day, changing sources and finding out why a feed failed are in
 bash scripts/check.sh
 ```
 
-This is the same command CI runs. It starts its own throwaway PostgreSQL (no Docker needed), installs dependencies, lints, type-checks, tests and builds the web app, then runs every Python test suite. The last one, `tests/e2e`, takes fixture feeds through ingestion, the database, the API and the site in a real browser. It uses only the fake values in `tests/fake.env`, never your `.env`. It needs Linux or WSL with PostgreSQL and Chrome or Chromium installed, and port 8000 free, because the web app is built to find the API there.
+This is the same command CI runs. It starts its own throwaway PostgreSQL (no Docker needed), installs dependencies, lints, type-checks, tests and builds the web app, then runs every Python test suite. The last one, `tests/e2e`, takes fixture feeds through ingestion, the database, the API and the site in a real browser. It uses only the fake values in `tests/fake.env`, never your `.env`. It needs Linux or WSL with PostgreSQL and Chrome or Chromium installed, and ports 8000 and 3000 free: the web app is built to find the API on 8000, and `start_site.py` is tested on both.
