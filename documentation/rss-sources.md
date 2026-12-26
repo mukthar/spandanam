@@ -15,7 +15,7 @@ cd apps/ingestion
 ../../.venv/bin/python -m spandanam_ingestion.check_sources
 ```
 
-### First real test
+### Tests with the real feeds
 
 On 26 December 2026 Mukthar ran that command on their own PC. Eight feeds worked, every article had a date, and the newest were from the same day. Two publishers turned the reader away, so Mukthar chose to switch them off:
 
@@ -24,7 +24,7 @@ On 26 December 2026 Mukthar ran that command on their own PC. Eight feeds worked
 
 Don't work around either block, for example by posing as a browser.
 
-Mukthar chose Onmanorama and Chandrika to replace them. **Those two have not been read by SPANDANAM yet**, only with a web reader on 26 December 2026. Run the command again to check them.
+Mukthar chose Onmanorama and Chandrika to replace them. The command was run again on the same PC that day: **all ten feeds that are switched on worked**, every article had a date, and the newest in each feed was from the same day. Madhyamam and Oneindia still failed in the same way, as expected.
 
 ## Sources
 
