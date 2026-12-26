@@ -68,3 +68,13 @@ def test_sloppy_xml_is_recovered():
 def test_unusable_feeds_raise_a_controlled_error(content, message):
     with pytest.raises(ParseError, match=message):
         parse_feed(content)
+
+
+def test_xml_entities_cannot_read_files_or_exhaust_memory(tmp_path):
+    secret = tmp_path / "secret.txt"
+    secret.write_text("TOP SECRET")
+    bomb = "".join(f'<!ENTITY e{n} "{f"&e{n - 1};" * 10}">' for n in range(1, 10))
+    doctype = f'<!DOCTYPE rss [<!ENTITY file SYSTEM "{secret.as_uri()}"><!ENTITY e0 "lol">{bomb}]>'
+    for entity in ("file", "e9"):
+        [entry] = parse_feed(doctype.encode() + item(f"<title>x &{entity}; y</title>")).entries
+        assert entry.title == f"x &{entity}; y"  # left as it was written, never expanded

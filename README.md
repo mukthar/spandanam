@@ -116,10 +116,12 @@ You need Docker, Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22. 
 
    The web app looks for the API at `http://127.0.0.1:8000`. To use another address, set `NEXT_PUBLIC_API_BASE_URL` in `apps/web/.env.local` before building, and add the web app's own address to the API's `ALLOWED_ORIGINS`. Open the site as `localhost`, not `127.0.0.1`, or the browser blocks "load more" and admin sign-in is refused.
 
+Running it day to day, changing sources and finding out why a feed failed are in the [operations guide](documentation/operations.md). What still blocks the release is in the [MVP acceptance checklist](documentation/mvp-acceptance-checklist.md).
+
 ## Checks
 
 ```bash
 bash scripts/check.sh
 ```
 
-This is the same command CI runs. It starts its own throwaway PostgreSQL (no Docker needed), installs dependencies, lints, type-checks, tests and builds the web app, then runs every Python test suite. It uses only the fake values in `tests/fake.env`, never your `.env`. It needs Linux or WSL with PostgreSQL installed.
+This is the same command CI runs. It starts its own throwaway PostgreSQL (no Docker needed), installs dependencies, lints, type-checks, tests and builds the web app, then runs every Python test suite. The last one, `tests/e2e`, takes fixture feeds through ingestion, the database, the API and the site in a real browser. It uses only the fake values in `tests/fake.env`, never your `.env`. It needs Linux or WSL with PostgreSQL and Chrome or Chromium installed, and port 8000 free, because the web app is built to find the API there.
