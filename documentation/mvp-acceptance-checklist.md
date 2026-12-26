@@ -2,24 +2,36 @@
 
 Checked on 26 December 2026 against the PRD's release criteria (section 11) and the TDD's definition of done (section 18), for SP-049.
 
-**Result: not ready to release.** The software passes everything that can be tested without real publishers. Two blockers remain. The first one only matters before other people can open the site: Mukthar switched the feeds on for private use on 26 December 2026.
+**Result: accepted for Mukthar's private use on their own PC, the only use planned. Not ready for a public release**, because no publisher has given permission.
 
-"Test feeds" below are invented feeds served from the same computer. No publisher was contacted.
+"Test feeds" below are invented feeds served from the same computer. "Real feeds" are the ten publishers that are switched on, read from Mukthar's PC. The automated tests and the cloud session never contact a publisher.
 
 ## Release blockers
 
-| # | Blocker | What clears it |
-| --- | --- | --- |
-| 1 | No publisher has given permission. The sources are switched on for Mukthar's private use only, which is not a basis for a public site. All nine publisher terms that were found restrict reuse | Before going public: permission from each publisher, recorded in [RSS sources](rss-sources.md), or a replacement source |
-| 2 | The scheduler has not run with the real feeds yet. All ten can be read: `check_sources` passed for each on Mukthar's PC on 26 December 2026, but it doesn't save articles | At least two scheduled runs with the real feeds, from a normal connection |
+None for private use. For a public release:
+
+| Blocker | What clears it |
+| --- | --- |
+| No publisher has given permission. The sources are switched on for Mukthar's private use only, which is not a basis for a public site. All nine publisher terms that were found restrict reuse | Permission from each publisher, recorded in [RSS sources](rss-sources.md), or a replacement source |
+
+## Runs with the real feeds
+
+Read from two screenshots of the admin page on Mukthar's PC, 26 December 2026, Indian time:
+
+| Started | Result | Found | New | Duplicates | Failed sources |
+| --- | --- | --- | --- | --- | --- |
+| 9:29 pm | Succeeded | 615 | 615 | 0 | 0 |
+| 9:44 pm | Succeeded | 575 | 8 | 567 | 0 |
+
+The page doesn't show what started a run. These are taken to be scheduled runs, because they are 15 minutes apart and Mukthar was following the steps for running the scheduler.
 
 ## PRD release criteria
 
 | Criterion | Result | Evidence |
 | --- | --- | --- |
-| 10 configured feeds can be processed | **Blocked** | Ten sources are switched on, and the scheduler processed ten test feeds in one run. The real ten can all be read, but saving their articles is blocker 2 |
-| Enabled feeds are checked every 15 minutes | Passed with test feeds; **blocked** for real feeds | `test_ingestion_scheduler.py`. The real scheduler was also watched: it polled ten test feeds at 04:06:13 and again at 04:21:13 UTC, stored 25 articles the first time and added no repeats the second time |
-| New articles are saved and duplicate URLs from the same source are skipped | Passed | `test_ingestion_runner.py`, `test_pipeline.py` |
+| 10 configured feeds can be processed | Passed | Ten sources are switched on, and both runs above finished with no failed source. Two more are listed but switched off, because their publishers turn automated readers away |
+| Enabled feeds are checked every 15 minutes | Passed | The two runs above, and `test_ingestion_scheduler.py`. The scheduler's log was also watched in the cloud session: it polled ten test feeds at 04:06:13 and again at 04:21:13 UTC, stored 25 articles the first time and added no repeats the second time |
+| New articles are saved and duplicate URLs from the same source are skipped | Passed | The second run above skipped 567 articles that were already saved. `test_ingestion_runner.py`, `test_pipeline.py` |
 | The feed is unified and latest-first | Passed | `test_api_articles.py`, `test_pipeline.py` |
 | Publisher, time, headline, optional description and original link are shown | Passed | `components.test.tsx`, `test_pipeline.py` |
 | Malayalam renders correctly and the mobile layout is usable | Passed in Chromium only | `test_pipeline.py` checks the font and a 360-pixel-wide phone. Screens were also looked at. See "Not checked" |
@@ -48,15 +60,17 @@ Checked on 26 December 2026 against the PRD's release criteria (section 11) and 
 | Scripts in feed text never run | Passed | `test_pipeline.py`, in a real browser |
 | One failing feed doesn't stop the others | Passed | `test_ingestion_runner.py`, `test_pipeline.py` |
 | No known critical sign-in, SSRF or data defect | Passed | None known |
-| A new developer can follow the guide | Passed, except the two steps under "Not checked" | Followed in a fresh copy: install, migrations, first admin, sample articles, API, web and the practice failure |
+| A new developer can follow the guide | Passed, except the steps under "Not checked" | Followed in a fresh copy: install, migrations, first admin, sample articles, API, web and the practice failure |
 
 ## Not checked
 
 These are gaps in the evidence, not known faults.
 
 - **Firefox, Safari, Edge, and real Android and iPhone devices.** The PRD asks for all of them; only Chromium was available. Open the feed once in each before a public release.
-- **Docker Compose and creating `.env`.** The cloud session has no Docker and never creates a real `.env`, so the guide was followed with a local PostgreSQL and environment variables. The backup commands were not run either.
-- **Windows.** The PowerShell commands were not run.
+- **Docker Compose.** Neither the cloud session nor Mukthar's PC has Docker. Both used a PostgreSQL installed directly.
+- **The backup commands** in the operations guide.
+- **The guide's own Windows commands.** SPANDANAM runs on Mukthar's Windows PC, but was set up there with separate instructions: `pip` instead of `uv`, PostgreSQL's Windows installer instead of Docker, and Node.js 26 instead of 22. The guide's PowerShell example for practising a failure was not run.
+- **Long use.** Only two runs with the real feeds have been seen.
 
 ## Decisions before a public release
 
